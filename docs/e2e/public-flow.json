@@ -1,0 +1,17 @@
+{
+    "project": {
+        "url": "/projects/nusantara-learning-platform",
+        "title": "Nusantara Learning Platform · Portofolio",
+        "h1": "Nusantara Learning Platform",
+        "overflow": 0,
+        "broken": 0,
+        "links": 2
+    },
+    "inquiry": {
+        "toast": ["Pesan Anda berhasil terkirim. Terima kasih!"],
+        "nameVal": "E2E Pengunjung",
+        "invalid": 0,
+        "path": "/",
+        "body": "P\nPortofolio\nV2\nProfil\nPengalaman\nProyek\nKeterampilan\nPendidikan\nSertifikasi\nKontak\nAdmin\nHubungi\nTerbuka untuk kolaborasi\nBandung, Indonesia\nAngga Ady Pratama\n\nFrontend Engineer · Atomic Design & Web"
+    }
+}

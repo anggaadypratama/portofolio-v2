@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import inertia from '@inertiajs/vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
@@ -26,6 +28,11 @@ export default defineConfig({
         svelte(),
         tailwindcss(),
     ]),
+    resolve: {
+        alias: {
+            '@': path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'resources/js'),
+        },
+    },
     server: {
         host: 'localhost',
         // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.

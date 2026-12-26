@@ -1,6 +1,8 @@
 @import 'tailwindcss';
+@plugin 'flowbite/plugin';
 
 @source '../js';
+@source '../../node_modules/flowbite-svelte/dist';
 
 @source not '../../src';
 @source not '../../storage';
@@ -11,4 +13,36 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    --color-primary-50: #eef3ff;
+    --color-primary-100: #dbe5ff;
+    --color-primary-200: #bfd0ff;
+    --color-primary-300: #93adff;
+    --color-primary-400: #6382ff;
+    --color-primary-500: #405cf5;
+    --color-primary-600: #2d3fe0;
+    --color-primary-700: #2531bc;
+    --color-primary-800: #222c96;
+    --color-primary-900: #212b77;
+    --color-primary-950: #151a47;
+
+    --color-secondary-50: #f8fafc;
+    --color-secondary-100: #f1f5f9;
+    --color-secondary-200: #e2e8f0;
+    --color-secondary-300: #cbd5e1;
+    --color-secondary-400: #94a3b8;
+    --color-secondary-500: #64748b;
+    --color-secondary-600: #475569;
+    --color-secondary-700: #334155;
+    --color-secondary-800: #1e293b;
+    --color-secondary-900: #0f172a;
+    --color-secondary-950: #020617;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+::selection {
+    background-color: var(--color-primary-200);
 }

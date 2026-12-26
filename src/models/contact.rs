@@ -9,6 +9,7 @@ pub struct Contact {
     pub username: Option<String>,
     pub url: String,
     pub icon_url: String,
+    pub icon_path: Option<String>,
     #[default]
     pub is_active: bool,
     #[default]

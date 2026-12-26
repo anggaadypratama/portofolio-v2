@@ -5,7 +5,7 @@ void createInertiaApp({
     serverHead: true,
 
     progress: {
-        color: '#F53003',
+        color: '#2d3fe0',
     },
 });
 

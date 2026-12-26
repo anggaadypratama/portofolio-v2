@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#405cf5"/><stop offset="0.55" stop-color="#2d3fe0"/><stop offset="1" stop-color="#111827"/></linearGradient>
+  <radialGradient id="r" cx="30%" cy="20%" r="80%"><stop offset="0" stop-color="#93adff" stop-opacity="0.55"/><stop offset="1" stop-color="#93adff" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="white" stroke-opacity="0.08"/></pattern>
+</defs>
+<rect width="640" height="640" fill="url(#g)"/>
+<rect width="640" height="640" fill="url(#r)"/>
+<rect width="640" height="640" fill="url(#grid)"/>
+<circle cx="500" cy="130" r="110" fill="white" fill-opacity="0.08"/>
+<circle cx="120" cy="560" r="160" fill="white" fill-opacity="0.05"/>
+<g transform="translate(320 300)" text-anchor="middle">
+  <text y="70" font-family="Inter, Instrument Sans, Arial, sans-serif" font-size="190" font-weight="700" fill="white" letter-spacing="-8">AP</text>
+  <text y="140" font-family="Inter, Instrument Sans, Arial, sans-serif" font-size="24" font-weight="500" fill="#dbe5ff" letter-spacing="8">FRONTEND ENGINEER</text>
+</g>
+<rect x="40" y="40" width="560" height="560" rx="64" fill="none" stroke="white" stroke-opacity="0.18" stroke-width="2"/>
+</svg>

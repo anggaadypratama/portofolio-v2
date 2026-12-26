@@ -1,0 +1,8 @@
+{
+    "after": {
+        "url": "/contacts",
+        "toast": ["Kontak berhasil ditambahkan."],
+        "hasRow": true,
+        "text": "P\nPortofolio\nADMINISTRASI\n\nUTAMA\n\nDashboard\nProfil\n\nKONTEN\n\nPengalaman\nProyek\nKategori Keterampilan\nTools\nPendidikan\nSertifikasi\nKontak\n\nKOMUNIKASI\n\nKotak Masuk\nLihat situs publik\nAA\n\nAngga Ady Pratama\n\nanggaadypratama@gmail.com\n\nKontak\n\nKanal kontak aktif di situs publik\n\nSitus publik\nAA\nAngga Ady Pratama\nKontak\n\nKelola kanal kontak, ikon, status aktif, dan urutan tampil.\n\nTambah kontak\nKANAL\tURL\tSTATUS\tURUTAN\t\nAKSI\n\n\n\nGitHub\n\nanggaadypratama\n\n\t\nhttps://github.com/anggaadypratama\n\tAktif\t1\t\nEdit\nHapus\n\n\n\nLinkedIn\n\nanggaadypratama\n\n\t\nhttps://www.linkedin.com/in/anggaadypratama\n\tAktif\t2\t\nEdit\nHapus\n\n\n\nEmail\n\nanggaadypratama.works@gmail.com\n\n\t\nmailto:anggaadypratama.works@gmail.com\n\tAktif\t3\t\nEdit\nHapus\n\n\nEC\n\nE2E Channel\n\ne2e-user\n\n\t\nhttps://example.com/e2e-channel\n\tAktif\t9\t\nEdit\nHapus\n\nKontak berhasil ditambahkan."
+    }
+}
