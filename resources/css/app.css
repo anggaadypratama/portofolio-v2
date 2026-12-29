@@ -10,39 +10,186 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+        'Nunito Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    --font-display: 'Fredoka', 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
 
-    --color-primary-50: #eef3ff;
-    --color-primary-100: #dbe5ff;
-    --color-primary-200: #bfd0ff;
-    --color-primary-300: #93adff;
-    --color-primary-400: #6382ff;
-    --color-primary-500: #405cf5;
-    --color-primary-600: #2d3fe0;
-    --color-primary-700: #2531bc;
-    --color-primary-800: #222c96;
-    --color-primary-900: #212b77;
-    --color-primary-950: #151a47;
+    /* Ice & navy ramp, taken from imphnen.dev. 50-300 are ice surfaces, 800-950 are navy surfaces. */
+    --color-white: #fdfeff;
+    --color-gray-50: #f3f8fc;
+    --color-gray-100: #e4eef7;
+    --color-gray-200: #d6e4f0;
+    --color-gray-300: #c4d6ea;
+    --color-gray-400: #9fb4cc;
+    --color-gray-500: #5a6b80;
+    --color-gray-600: #3b4a5e;
+    --color-gray-700: #29405e;
+    --color-gray-800: #16345c;
+    --color-gray-900: #0e2340;
+    --color-gray-950: #081426;
 
-    --color-secondary-50: #f8fafc;
-    --color-secondary-100: #f1f5f9;
-    --color-secondary-200: #e2e8f0;
-    --color-secondary-300: #cbd5e1;
-    --color-secondary-400: #94a3b8;
-    --color-secondary-500: #64748b;
-    --color-secondary-600: #475569;
-    --color-secondary-700: #334155;
-    --color-secondary-800: #1e293b;
-    --color-secondary-900: #0f172a;
-    --color-secondary-950: #020617;
+    /* Signal blue */
+    --color-primary-50: #eef6fd;
+    --color-primary-100: #d9ecfb;
+    --color-primary-200: #b7dcf6;
+    --color-primary-300: #7cc8f8;
+    --color-primary-400: #36a1ea;
+    --color-primary-500: #0b7ad1;
+    --color-primary-600: #0862ad;
+    --color-primary-700: #0a4f8a;
+    --color-primary-800: #0d416f;
+    --color-primary-900: #0e365b;
+    --color-primary-950: #091f36;
+
+    --color-secondary-50: #f3f8fc;
+    --color-secondary-100: #e4eef7;
+    --color-secondary-200: #d6e4f0;
+    --color-secondary-300: #c4d6ea;
+    --color-secondary-400: #9fb4cc;
+    --color-secondary-500: #5a6b80;
+    --color-secondary-600: #3b4a5e;
+    --color-secondary-700: #29405e;
+    --color-secondary-800: #16345c;
+    --color-secondary-900: #0e2340;
+    --color-secondary-950: #081426;
 }
 
-html {
-    scroll-behavior: smooth;
+:root {
+    color-scheme: light;
+    --paper: #f3f8fc;
+    --card-paper: #fdfeff;
+    --raised: #e4eef7;
+    --ink: #0e2340;
+    --sub: #3b4a5e;
+    --mute: #5a6b80;
+    --rule: rgba(14, 35, 64, 0.12);
+    --rule-strong: rgba(14, 35, 64, 0.22);
+    --line: #d6e4f0;
+    --brand: #0b6fc2;
+    --flag-soft: #fff0c2;
+    --flag-ink: #6b4700;
+    --positive: #0d6f4b;
+    --surface-pos: #dff3e8;
+    --status-read: #6e95bd;
+    --status-archived: #c4d6ea;
+    --chip-ink: #0a5aa0;
+    --selection-bg: rgba(11, 111, 194, 0.18);
 }
 
-::selection {
-    background-color: var(--color-primary-200);
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --paper: #081426;
+        --card-paper: #10233c;
+        --raised: #16345c;
+        --ink: #f3f8fc;
+        --sub: #c4d6ea;
+        --mute: #9fb4cc;
+        --rule: rgba(243, 248, 252, 0.1);
+        --rule-strong: rgba(243, 248, 252, 0.2);
+        --line: #23466f;
+        --brand: #7cc8f8;
+        --flag-soft: #3d3112;
+        --flag-ink: #ffd76a;
+        --positive: #4cc38a;
+        --surface-pos: #103228;
+        --status-read: #4d7199;
+        --status-archived: #2a4767;
+        --chip-ink: #7cc8f8;
+        --line: #2a5380;
+        --selection-bg: rgba(124, 200, 248, 0.24);
+    }
+}
+
+@theme inline {
+    --color-paper: var(--paper);
+    --color-card: var(--card-paper);
+    --color-raised: var(--raised);
+    --color-ink: var(--ink);
+    --color-sub: var(--sub);
+    --color-mute: var(--mute);
+    --color-rule: var(--rule);
+    --color-rule-strong: var(--rule-strong);
+    --color-line: var(--line);
+    --color-brand: var(--brand);
+    --color-flagsoft: var(--flag-soft);
+    --color-flagink: var(--flag-ink);
+    --color-chipink: var(--chip-ink);
+    --color-positive: var(--positive);
+    --color-surface-pos: var(--surface-pos);
+    --color-status-read: var(--status-read);
+    --color-status-archived: var(--status-archived);
+
+    /* Fixed imphnen navy + accents, used on the deep tiles in both themes */
+    --color-navy: #0e2340;
+    --color-navycard: #16345c;
+    --color-navyline: #23466f;
+    --color-ice: #f3f8fc;
+    --color-icebody: #c4d6ea;
+    --color-icemute: #9fb4cc;
+    --color-skyblue: #7cc8f8;
+    --color-flag: #ffc93c;
+    --color-flagdeep: #edb400;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    ::selection {
+        background-color: var(--selection-bg);
+    }
+
+    :where(a, button, input, select, textarea, summary):focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+    }
+
+    aside :where(a, button):focus-visible {
+        outline-color: #7cc8f8;
+    }
+}
+
+@layer components {
+    .eyebrow {
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 16px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+
+    .stamp {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 2px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 18px;
+        white-space: nowrap;
+    }
+
+    .stamp--unread {
+        background: #ffc93c;
+        color: #0e2340;
+    }
+
+    .stamp--read {
+        background: var(--raised);
+        color: var(--sub);
+    }
+
+    .stamp--replied {
+        background: var(--surface-pos);
+        color: var(--positive);
+    }
+
+    .stamp--archived {
+        background: transparent;
+        color: var(--mute);
+        border-color: var(--rule-strong);
+    }
 }

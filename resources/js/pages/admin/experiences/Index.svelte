@@ -8,7 +8,6 @@
     import DateRange from '@/components/molecules/DateRange.svelte';
     import AdminPageHeader from '@/components/molecules/AdminPageHeader.svelte';
     import EmptyState from '@/components/molecules/EmptyState.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import type { Experience } from '@/types';
 
     interface Props {
@@ -18,7 +17,6 @@
     let { experiences }: Props = $props();
 </script>
 
-<AdminLayout title="Pengalaman" subtitle="Riwayat pengalaman kerja">
     <AdminPageHeader title="Pengalaman Kerja" description="Kelola riwayat posisi, perusahaan, periode, dan uraian pengalaman.">
         {#snippet action()}
             <ButtonLink href="/experiences/create" variant="primary">
@@ -62,4 +60,3 @@
             </TableBody>
         </Table>
     {/if}
-</AdminLayout>

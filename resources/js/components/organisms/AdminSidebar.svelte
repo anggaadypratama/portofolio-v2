@@ -1,7 +1,5 @@
 <script lang="ts">
-    import { Link, usePage } from '@inertiajs/svelte';
-    import { router } from '@inertiajs/svelte';
-    import { Sidebar, SidebarGroup } from 'flowbite-svelte';
+    import { Link, router, usePage } from '@inertiajs/svelte';
 
     import Icon from '@/components/atoms/Icon.svelte';
     import { initials } from '@/lib/format';
@@ -15,9 +13,10 @@
     let { isOpen, close }: Props = $props();
 
     const page = usePage();
-    const shared = $derived(page.props as unknown as SharedProps);
+    const shared = $derived(page.props as unknown as SharedProps & { stats?: { inquiries?: { unread?: number } } });
     const user = $derived(shared.auth?.user ?? null);
     const appName = $derived(shared.name ?? 'Portofolio');
+    const unread = $derived(Number(shared.stats?.inquiries?.unread ?? 0));
     const path = $derived(page.url.split('?')[0]);
 
     const groups = [
@@ -33,7 +32,7 @@
             items: [
                 { href: '/experiences', label: 'Pengalaman', icon: 'briefcase' },
                 { href: '/projects', label: 'Proyek', icon: 'folder' },
-                { href: '/skills/categories', label: 'Kategori Keterampilan', icon: 'layers' },
+                { href: '/skills/categories', label: 'Kategori keterampilan', icon: 'layers' },
                 { href: '/skills/tools', label: 'Tools', icon: 'code' },
                 { href: '/educations', label: 'Pendidikan', icon: 'graduation' },
                 { href: '/certifications', label: 'Sertifikasi', icon: 'badge-check' },
@@ -42,7 +41,7 @@
         },
         {
             label: 'Komunikasi',
-            items: [{ href: '/inquiries', label: 'Kotak Masuk', icon: 'inbox' }],
+            items: [{ href: '/inquiries', label: 'Kotak masuk', icon: 'inbox' }],
         },
     ];
 
@@ -56,63 +55,84 @@
     }
 </script>
 
-<Sidebar
-    {isOpen}
-    closeSidebar={close}
-    breakpoint="lg"
-    position="fixed"
-    ariaLabel="Navigasi administrasi"
-    class="!h-screen border-r border-gray-200 dark:border-gray-800"
+{#if isOpen}
+    <button
+        type="button"
+        class="fixed inset-0 z-40 bg-gray-950/60 lg:hidden"
+        aria-label="Tutup navigasi"
+        onclick={close}
+    ></button>
+{/if}
+
+<aside
+    class="fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-navy text-ice transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0 {isOpen
+        ? 'translate-x-0'
+        : '-translate-x-full'}"
+    aria-label="Navigasi administrasi"
 >
-    <div class="flex h-full flex-col">
-        <Link href="/dashboard" onclick={close} class="mb-6 flex items-center gap-2.5 px-2">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-900 text-sm font-bold text-white dark:bg-white dark:text-gray-900">
+    <div class="flex h-full flex-col px-4 pt-5 pb-4">
+        <Link href="/dashboard" onclick={close} class="flex items-center gap-2.5 rounded-[10px] px-1 py-1">
+            <span
+                class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-skyblue font-display text-[20px] font-semibold text-navy"
+            >
                 {appName.slice(0, 1).toUpperCase()}
             </span>
             <span class="min-w-0">
-                <span class="block truncate text-sm font-semibold text-gray-900 dark:text-white">{appName}</span>
-                <span class="block text-[11px] font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Administrasi</span>
+                <span class="block truncate font-display text-[19px] leading-6 font-semibold text-ice">{appName}</span>
+                <span class="eyebrow block text-skyblue">Administrasi</span>
             </span>
         </Link>
 
-        <div class="flex-1 space-y-5 overflow-y-auto">
-            {#each groups as group}
-                <SidebarGroup class="space-y-1">
-                    <p class="mb-1 px-2 text-[11px] font-semibold tracking-[0.14em] text-gray-400 uppercase dark:text-gray-500">
-                        {group.label}
-                    </p>
-                    <ul class="space-y-1">
+        <nav class="mt-7 flex-1 overflow-y-auto" aria-label="Navigasi administrasi">
+            {#each groups as group, index}
+                <div class={index === 0 ? '' : 'mt-6'}>
+                    <p class="eyebrow mb-2 px-3 text-[#89a6c4]">{group.label}</p>
+                    <ul class="space-y-0.5">
                         {#each group.items as item}
+                            {@const active = isActive(item.href)}
+                            {@const inbox = item.href === '/inquiries'}
                             <li>
                                 <Link
                                     href={item.href}
                                     onclick={close}
-                                    class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition {isActive(item.href)
-                                        ? 'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-200'
-                                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'}"
+                                    aria-current={active ? 'page' : undefined}
+                                    class="group relative flex h-9 items-center gap-2.5 rounded-[10px] px-3 text-[14px] leading-5 transition-colors duration-150 {active
+                                        ? 'bg-skyblue font-bold text-navy'
+                                        : 'font-semibold text-icebody hover:bg-navycard hover:text-ice'}"
                                 >
-                                    <Icon name={item.icon} class="h-[18px] w-[18px]" />
+                                    <Icon
+                                        name={item.icon}
+                                        class="h-4 w-4 shrink-0 {active ? 'text-navy' : 'text-[#89a6c4] group-hover:text-ice'}"
+                                    />
                                     <span class="truncate">{item.label}</span>
+                                    {#if inbox && unread > 0}
+                                        <span
+                                            class="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-flag px-1.5 text-[11px] leading-none font-extrabold text-navy tabular-nums"
+                                        >
+                                            {unread}
+                                        </span>
+                                    {/if}
                                 </Link>
                             </li>
                         {/each}
                     </ul>
-                </SidebarGroup>
+                </div>
             {/each}
-        </div>
+        </nav>
 
-        <div class="mt-4 border-t border-gray-200 pt-4 dark:border-gray-800">
-            <div class="flex items-center gap-3 rounded-xl bg-white p-2.5 shadow-xs ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-700">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-600 text-xs font-semibold text-white">
+        <div class="mt-4 border-t border-[rgba(243,248,252,0.1)] pt-3">
+            <div class="flex items-center gap-2.5 px-2">
+                <span
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navycard text-xs font-extrabold text-skyblue"
+                >
                     {initials(user?.name)}
                 </span>
-                <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{user?.name ?? 'Administrator'}</p>
-                    <p class="truncate text-[11px] text-gray-500 dark:text-gray-400">{user?.email ?? ''}</p>
-                </div>
+                <p class="min-w-0 flex-1 truncate text-[13px] leading-5 font-bold text-ice" title={user?.name ?? ''}>
+                    {user?.name ?? 'Administrator'}
+                </p>
                 <button
                     type="button"
-                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-950"
+                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#9fb4cc] transition-colors duration-150 hover:bg-navycard hover:text-ice"
                     aria-label="Keluar"
                     title="Keluar"
                     onclick={logout}
@@ -120,6 +140,9 @@
                     <Icon name="logout" class="h-4 w-4" />
                 </button>
             </div>
+            <p class="truncate pr-2 pl-[50px] text-[11px] leading-4 font-semibold text-[#9fb4cc]" title={user?.email ?? ''}>
+                {user?.email ?? ''}
+            </p>
         </div>
     </div>
-</Sidebar>
+</aside>

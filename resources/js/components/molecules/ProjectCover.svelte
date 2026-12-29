@@ -13,17 +13,16 @@
 </script>
 
 {#key src}
-    <div class="relative w-full overflow-hidden bg-gradient-to-br from-primary-600 via-primary-800 to-gray-900 {className}">
+    <div class="relative w-full overflow-hidden bg-raised {className}">
         {#if src && !failed}
             <img src={src} alt={title} loading="lazy" class="h-full w-full object-cover" onerror={() => (failed = true)} />
         {:else}
-            <div class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-white/90">
-                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
-                    <Icon name="layers" class="h-6 w-6" />
+            <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl border border-rule bg-card">
+                    <Icon name="layers" class="h-5 w-5 text-mute" />
                 </span>
-                <p class="mt-3 max-w-xs text-sm font-semibold tracking-tight">{title}</p>
+                <p class="max-w-xs text-sm leading-5 font-medium text-sub">{title}</p>
             </div>
-            <div class="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:18px_18px]"></div>
         {/if}
     </div>
 {/key}

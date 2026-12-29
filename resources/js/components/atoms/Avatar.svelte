@@ -22,7 +22,7 @@
 
 {#key src}
     <span
-        class="relative inline-flex shrink-0 items-center justify-center overflow-hidden {shapeClass} bg-gradient-to-br from-primary-500 to-primary-800 font-semibold text-white ring-2 ring-white/70 dark:ring-gray-800 {className}"
+        class="relative inline-flex shrink-0 items-center justify-center overflow-hidden {shapeClass} bg-raised font-medium text-sub ring-1 ring-rule {className}"
         aria-label={name}
     >
         {#if src && !failed}

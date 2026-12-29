@@ -7,7 +7,6 @@
     import ConfirmDeleteButton from '@/components/molecules/ConfirmDeleteButton.svelte';
     import AdminPageHeader from '@/components/molecules/AdminPageHeader.svelte';
     import EmptyState from '@/components/molecules/EmptyState.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import type { SkillCategory } from '@/types';
 
     interface Props {
@@ -17,7 +16,6 @@
     let { categories }: Props = $props();
 </script>
 
-<AdminLayout title="Kategori keterampilan" subtitle="Pengelompokan tools portofolio">
     <AdminPageHeader title="Kategori Keterampilan" description="Kelompokkan tools per kategori dan atur urutan tampilnya.">
         {#snippet action()}
             <ButtonLink href="/skills/categories/create" variant="primary">
@@ -56,4 +54,3 @@
             </TableBody>
         </Table>
     {/if}
-</AdminLayout>

@@ -7,7 +7,6 @@
     import AdminPageHeader from '@/components/molecules/AdminPageHeader.svelte';
     import ConfirmDeleteButton from '@/components/molecules/ConfirmDeleteButton.svelte';
     import EmptyState from '@/components/molecules/EmptyState.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import { formatMonthYear } from '@/lib/format';
     import type { Certification } from '@/types';
 
@@ -18,7 +17,6 @@
     let { certifications }: Props = $props();
 </script>
 
-<AdminLayout title="Sertifikasi" subtitle="Kredensial dan tautan verifikasi">
     <AdminPageHeader title="Sertifikasi" description="Kelola sertifikasi, penerbit, tanggal, ID kredensial, dan tautan verifikasi.">
         {#snippet action()}
             <ButtonLink href="/certifications/create" variant="primary">
@@ -63,4 +61,3 @@
             </TableBody>
         </Table>
     {/if}
-</AdminLayout>

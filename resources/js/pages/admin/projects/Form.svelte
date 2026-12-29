@@ -12,7 +12,6 @@
     import ConfirmDeleteButton from '@/components/molecules/ConfirmDeleteButton.svelte';
     import FormField from '@/components/molecules/FormField.svelte';
     import ProjectCover from '@/components/molecules/ProjectCover.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import { dateInput, slugify } from '@/lib/format';
     import type { Experience, Project, Tool } from '@/types';
 
@@ -46,7 +45,6 @@
     }
 </script>
 
-<AdminLayout title={project ? 'Edit proyek' : 'Tambah proyek'} subtitle="Proyek, tools, tautan, dan gambar">
     <div class="mx-auto max-w-5xl">
         <a href="/projects" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-primary-700 dark:text-gray-400 dark:hover:text-primary-300">
             <Icon name="arrow-left" class="h-4 w-4" />
@@ -269,4 +267,3 @@
             </div>
         {/if}
     </div>
-</AdminLayout>

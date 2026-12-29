@@ -5,7 +5,6 @@
     import Badge from '@/components/atoms/Badge.svelte';
     import EmptyState from '@/components/molecules/EmptyState.svelte';
     import StatusBadge from '@/components/molecules/StatusBadge.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import { formatDateTime } from '@/lib/format';
     import type { Inquiry } from '@/types';
 
@@ -25,7 +24,6 @@
     ];
 </script>
 
-<AdminLayout title="Kotak masuk" subtitle="Pesan masuk">
     <div class="mb-6">
         <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">Kotak Masuk</h1>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Baca, tandai, dan tindak lanjuti pesan masuk.</p>
@@ -88,4 +86,3 @@
             </TableBody>
         </Table>
     {/if}
-</AdminLayout>

@@ -8,7 +8,6 @@
     import LogoBadge from '@/components/molecules/LogoBadge.svelte';
     import AdminPageHeader from '@/components/molecules/AdminPageHeader.svelte';
     import EmptyState from '@/components/molecules/EmptyState.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import type { Tool } from '@/types';
 
     interface Props {
@@ -18,7 +17,6 @@
     let { tools }: Props = $props();
 </script>
 
-<AdminLayout title="Tools" subtitle="Perkakas & teknologi di katalog keterampilan">
     <AdminPageHeader title="Tools" description="Kelola daftar tool berikon yang tampil di bawah kategori keterampilan.">
         {#snippet action()}
             <ButtonLink href="/skills/tools/create" variant="primary">
@@ -62,4 +60,3 @@
             </TableBody>
         </Table>
     {/if}
-</AdminLayout>

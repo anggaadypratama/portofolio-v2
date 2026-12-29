@@ -5,7 +5,6 @@
     import Icon from '@/components/atoms/Icon.svelte';
     import Input from '@/components/atoms/Input.svelte';
     import FormField from '@/components/molecules/FormField.svelte';
-    import AuthLayout from '@/components/templates/AuthLayout.svelte';
     import type { SharedProps } from '@/types';
 
     const page = usePage();
@@ -13,7 +12,6 @@
     const appName = $derived(shared.name ?? 'Portofolio');
 </script>
 
-<AuthLayout>
     <div class="mb-6 text-center">
         <span class="mx-auto inline-flex items-center gap-2.5">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-900 text-sm font-bold text-white dark:bg-white dark:text-gray-900">
@@ -78,4 +76,3 @@
     <p class="mt-6 text-center text-xs text-gray-500 dark:text-gray-400">
         Hanya administrator yang dapat mengakses area ini.
     </p>
-</AuthLayout>

@@ -7,7 +7,6 @@
     import Input from '@/components/atoms/Input.svelte';
     import Textarea from '@/components/atoms/Textarea.svelte';
     import FormField from '@/components/molecules/FormField.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import { dateInput } from '@/lib/format';
     import type { Education } from '@/types';
 
@@ -21,7 +20,6 @@
     const method = $derived(education ? 'put' : 'post');
 </script>
 
-<AdminLayout title={education ? 'Edit pendidikan' : 'Tambah pendidikan'} subtitle="Riwayat pendidikan">
     <div class="mx-auto max-w-3xl">
         <a href="/educations" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-primary-700 dark:text-gray-400 dark:hover:text-primary-300">
             <Icon name="arrow-left" class="h-4 w-4" />
@@ -64,4 +62,3 @@
             </Form>
         </div>
     </div>
-</AdminLayout>

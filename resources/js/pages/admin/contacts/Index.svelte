@@ -9,7 +9,6 @@
     import ConfirmDeleteButton from '@/components/molecules/ConfirmDeleteButton.svelte';
     import EmptyState from '@/components/molecules/EmptyState.svelte';
     import LogoBadge from '@/components/molecules/LogoBadge.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import type { Contact } from '@/types';
 
     interface Props {
@@ -19,7 +18,6 @@
     let { contacts }: Props = $props();
 </script>
 
-<AdminLayout title="Kontak" subtitle="Kanal kontak portofolio">
     <AdminPageHeader title="Kontak" description="Kelola kanal kontak, ikon, status aktif, dan urutan tampil.">
         {#snippet action()}
             <ButtonLink href="/contacts/create" variant="primary">
@@ -78,4 +76,3 @@
             </TableBody>
         </Table>
     {/if}
-</AdminLayout>

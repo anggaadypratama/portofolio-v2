@@ -8,7 +8,6 @@
     import ConfirmDeleteButton from '@/components/molecules/ConfirmDeleteButton.svelte';
     import FormField from '@/components/molecules/FormField.svelte';
     import StatusBadge from '@/components/molecules/StatusBadge.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import { formatDateTime } from '@/lib/format';
     import type { Inquiry } from '@/types';
 
@@ -26,7 +25,6 @@
     ];
 </script>
 
-<AdminLayout title="Detail pesan" subtitle="Tindak lanjut pesan masuk">
     <div class="mx-auto max-w-3xl">
         <a href="/inquiries" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-primary-700 dark:text-gray-400 dark:hover:text-primary-300">
             <Icon name="arrow-left" class="h-4 w-4" />
@@ -89,4 +87,3 @@
             </a>
         </div>
     </div>
-</AdminLayout>

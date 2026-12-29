@@ -9,7 +9,6 @@
     import ConfirmDeleteButton from '@/components/molecules/ConfirmDeleteButton.svelte';
     import DateRange from '@/components/molecules/DateRange.svelte';
     import EmptyState from '@/components/molecules/EmptyState.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import type { Project } from '@/types';
 
     interface Props {
@@ -19,7 +18,6 @@
     let { projects }: Props = $props();
 </script>
 
-<AdminLayout title="Proyek" subtitle="Studi kasus dan bukti karya">
     <AdminPageHeader title="Proyek" description="Kelola proyek, tools, tautan, dan galeri gambar.">
         {#snippet action()}
             <ButtonLink href="/projects/create" variant="primary">
@@ -70,4 +68,3 @@
             </TableBody>
         </Table>
     {/if}
-</AdminLayout>

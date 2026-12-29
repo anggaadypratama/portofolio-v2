@@ -8,7 +8,6 @@
     import ConfirmDeleteButton from '@/components/molecules/ConfirmDeleteButton.svelte';
     import DateRange from '@/components/molecules/DateRange.svelte';
     import EmptyState from '@/components/molecules/EmptyState.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import type { Education } from '@/types';
 
     interface Props {
@@ -18,7 +17,6 @@
     let { educations }: Props = $props();
 </script>
 
-<AdminLayout title="Pendidikan" subtitle="Riwayat pendidikan">
     <AdminPageHeader title="Pendidikan" description="Kelola institusi, gelar, bidang studi, periode, IPK, dan deskripsi.">
         {#snippet action()}
             <ButtonLink href="/educations/create" variant="primary">
@@ -61,4 +59,3 @@
             </TableBody>
         </Table>
     {/if}
-</AdminLayout>

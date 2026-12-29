@@ -11,7 +11,7 @@
 </script>
 
 <div
-    class="rounded-2xl border border-gray-200/80 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900 {padded ? 'p-6' : ''} {className}"
+    class="rounded-2xl bg-white shadow-xs  dark:bg-gray-900 {padded ? 'p-6' : ''} {className}"
 >
     {@render children()}
 </div>

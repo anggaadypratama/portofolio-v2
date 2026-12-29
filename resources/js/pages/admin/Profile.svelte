@@ -7,7 +7,6 @@
     import Input from '@/components/atoms/Input.svelte';
     import Textarea from '@/components/atoms/Textarea.svelte';
     import FormField from '@/components/molecules/FormField.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import type { Profile, SharedProps } from '@/types';
 
     interface Props {
@@ -24,7 +23,6 @@
     const displayName = $derived(user?.name ?? profile?.user?.name ?? 'Pemilik portofolio');
 </script>
 
-<AdminLayout title="Profil" subtitle="Kelola identitas profesional yang tampil di beranda">
     <div class="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
         <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900">
             <div class="mb-5">
@@ -99,4 +97,3 @@
             </div>
         </div>
     </div>
-</AdminLayout>

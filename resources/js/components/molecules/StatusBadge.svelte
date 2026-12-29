@@ -1,20 +1,13 @@
 <script lang="ts">
-    import Badge from '@/components/atoms/Badge.svelte';
     import { statusLabel } from '@/lib/format';
     import type { InquiryStatus } from '@/types';
 
     interface Props {
         status: InquiryStatus;
+        class?: string;
     }
 
-    let { status }: Props = $props();
-
-    const tones = {
-        unread: 'warning',
-        read: 'info',
-        replied: 'success',
-        archived: 'neutral',
-    } as const;
+    let { status, class: className = '' }: Props = $props();
 </script>
 
-<Badge tone={tones[status]}>{statusLabel(status)}</Badge>
+<span class="stamp stamp--{status} {className}">{statusLabel(status)}</span>

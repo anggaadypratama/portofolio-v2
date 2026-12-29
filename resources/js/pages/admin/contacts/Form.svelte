@@ -8,7 +8,6 @@
     import Select from '@/components/atoms/Select.svelte';
     import FormField from '@/components/molecules/FormField.svelte';
     import LogoBadge from '@/components/molecules/LogoBadge.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import { fieldClass } from '@/lib/styles';
     import type { Contact } from '@/types';
 
@@ -29,7 +28,6 @@
     }
 </script>
 
-<AdminLayout title={contact ? 'Edit kontak' : 'Tambah kontak'} subtitle="Kanal kontak dan ikon RustFS">
     <div class="mx-auto max-w-2xl">
         <a href="/contacts" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-primary-700 dark:text-gray-400 dark:hover:text-primary-300">
             <Icon name="arrow-left" class="h-4 w-4" />
@@ -103,4 +101,3 @@
             </Form>
         </div>
     </div>
-</AdminLayout>

@@ -6,7 +6,6 @@
     import Icon from '@/components/atoms/Icon.svelte';
     import Input from '@/components/atoms/Input.svelte';
     import FormField from '@/components/molecules/FormField.svelte';
-    import AdminLayout from '@/components/templates/AdminLayout.svelte';
     import type { SkillCategory } from '@/types';
 
     interface Props {
@@ -19,7 +18,6 @@
     const method = $derived(category ? 'put' : 'post');
 </script>
 
-<AdminLayout title={category ? 'Edit kategori' : 'Tambah kategori'} subtitle="Kategori keterampilan">
     <div class="mx-auto max-w-2xl">
         <a href="/skills/categories" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-primary-700 dark:text-gray-400 dark:hover:text-primary-300">
             <Icon name="arrow-left" class="h-4 w-4" />
@@ -45,4 +43,3 @@
             </Form>
         </div>
     </div>
-</AdminLayout>
