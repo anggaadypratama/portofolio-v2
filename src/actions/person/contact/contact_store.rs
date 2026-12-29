@@ -16,10 +16,10 @@ pub async fn execute(contact: Contact) -> laravel::Result<()> {
         format!("{platform}-{username}")
     });
 
-    let icon_path = icon.store_as(file_loc, filename).disk("rustfs").await?;
+    let icon_path = icon.store_as(file_loc, filename).disk("s3").await?;
 
     let saved = async {
-        let icon_public_url = storage::disk("rustfs")?.url(&icon_path).await?;
+        let icon_public_url = storage::disk("s3")?.url(&icon_path).await?;
 
         create!(ContactModel {
             platform: contact.platform,
@@ -35,7 +35,7 @@ pub async fn execute(contact: Contact) -> laravel::Result<()> {
     .await;
 
     if let Err(error) = saved {
-        let _ = storage::disk("rustfs")?.delete(&icon_path).await;
+        let _ = storage::disk("s3")?.delete(&icon_path).await;
         return Err(error);
     }
 

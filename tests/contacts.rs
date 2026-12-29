@@ -61,7 +61,7 @@ async fn contacts_reject_invalid_input(app: Application) -> laravel::Result<()> 
         password_hash: "password",
     })
     .await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
 
     app.post("/contacts")
         .acting_as(&user)
@@ -91,7 +91,7 @@ async fn users_can_create_a_contact(app: Application) -> laravel::Result<()> {
         password_hash: "password",
     })
     .await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
 
     app.post("/contacts")
         .acting_as(&user)
@@ -116,7 +116,7 @@ async fn users_can_create_a_contact(app: Application) -> laravel::Result<()> {
     assert!(!contact.is_active);
     assert_eq!(contact.display_order, 3);
     assert!(
-        contact.icon_url.contains("/rustfs/files/contacts/"),
+        contact.icon_url.contains("/s3/files/contacts/"),
         "unexpected icon URL: {}",
         contact.icon_url
     );
@@ -162,7 +162,7 @@ async fn users_can_update_a_contact_without_replacing_the_icon(app: Application)
         password_hash: "password",
     })
     .await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
     disk.put("files/contacts/old.png", "old icon").await?;
     let contact = create!(ContactModel {
         platform: "GitHub",
@@ -214,7 +214,7 @@ async fn users_can_update_a_contact_and_replace_the_icon(app: Application) -> la
         password_hash: "password",
     })
     .await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
     disk.put("files/contacts/old.png", "old icon").await?;
     let contact = create!(ContactModel {
         platform: "GitHub",
@@ -247,7 +247,7 @@ async fn users_can_update_a_contact_and_replace_the_icon(app: Application) -> la
     assert_eq!(updated.url, "https://gitlab.com/new");
     assert_ne!(updated.icon_url, "https://cdn.example.com/old.png");
     assert!(
-        updated.icon_url.contains("/rustfs/files/contacts/"),
+        updated.icon_url.contains("/s3/files/contacts/"),
         "unexpected icon URL: {}",
         updated.icon_url
     );
@@ -271,7 +271,7 @@ async fn contacts_reject_invalid_input_on_update(app: Application) -> laravel::R
         password_hash: "password",
     })
     .await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
     let contact = create!(ContactModel {
         platform: "GitHub",
         username: Some("Old Name"),
@@ -340,7 +340,7 @@ async fn users_can_delete_a_contact(app: Application) -> laravel::Result<()> {
         password_hash: "password",
     })
     .await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
     disk.put("files/contacts/old.png", "old icon").await?;
     let contact = create!(ContactModel {
         platform: "GitHub",

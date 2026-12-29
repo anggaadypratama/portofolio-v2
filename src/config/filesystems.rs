@@ -5,21 +5,21 @@ use laravel::config::{self, Env};
 fn filesystems(env: &Env) -> Filesystems {
     let mut filesystems = Filesystems::from_env(env);
 
-    let access_key: String = env.get("RUSTFS_ACCESS_KEY").unwrap_or_default();
-    let secret_key: String = env.get("RUSTFS_SECRET_KEY").unwrap_or_default();
+    let access_key: String = env.get("S3_ACCESS_KEY").unwrap_or_default();
+    let secret_key: String = env.get("S3_SECRET_KEY").unwrap_or_default();
 
     let mut disk = S3Disk::new(
-        env.get::<String>("RUSTFS_BUCKET")
+        env.get::<String>("S3_BUCKET")
             .unwrap_or_else(|| "portofolio".into()),
-        env.get::<String>("RUSTFS_REGION").unwrap_or_else(|| "us-east-1".into()),
+        env.get::<String>("S3_REGION").unwrap_or_else(|| "us-east-1".into()),
     )
     .endpoint(
-        env.get::<String>("RUSTFS_ENDPOINT")
+        env.get::<String>("S3_ENDPOINT")
             .unwrap_or_else(|| "http://localhost:9000".into()),
     )
     .path_style()
     .public_url(
-        env.get::<String>("RUSTFS_PUBLIC_URL")
+        env.get::<String>("S3_PUBLIC_URL")
             .unwrap_or_else(|| "http://localhost:9000/portofolio".into()),
     );
 
@@ -27,7 +27,7 @@ fn filesystems(env: &Env) -> Filesystems {
         disk = disk.credentials(access_key, secret_key);
     }
 
-    filesystems.add_disk("rustfs", disk);
+    filesystems.add_disk("s3", disk);
 
     filesystems
 }

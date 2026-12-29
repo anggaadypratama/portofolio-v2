@@ -46,10 +46,10 @@ pub async fn execute(user: &User, input: ProfileInput) -> laravel::Result<()> {
 
     let filename = build_file_name(user, avatar_picture, |data| data.name.clone());
 
-    let avatar_path = avatar_picture.store_as(file_loc, filename).disk("rustfs").await?;
+    let avatar_path = avatar_picture.store_as(file_loc, filename).disk("s3").await?;
 
     let saved = async {
-        let avatar_url = storage::disk("rustfs")?.url(&avatar_path).await?;
+        let avatar_url = storage::disk("s3")?.url(&avatar_path).await?;
 
         match existing {
             Some(mut profile) => update!(profile {
@@ -76,14 +76,14 @@ pub async fn execute(user: &User, input: ProfileInput) -> laravel::Result<()> {
     .await;
 
     if let Err(error) = saved {
-        let _ = storage::disk("rustfs")?.delete(&avatar_path).await;
+        let _ = storage::disk("s3")?.delete(&avatar_path).await;
         return Err(error);
     }
 
     if let Some(old_avatar_path) = old_avatar_path
         && old_avatar_path != avatar_path
     {
-        let _ = storage::disk("rustfs")?.delete(&old_avatar_path).await;
+        let _ = storage::disk("s3")?.delete(&old_avatar_path).await;
     }
 
     Ok(())

@@ -76,7 +76,7 @@ async fn users_can_create_and_update_their_profile(app: Application) -> laravel:
 #[laravel::test]
 async fn users_can_create_their_profile_with_an_avatar(app: Application) -> laravel::Result<()> {
     let user = common::admin().await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
 
     app.put("/profile")
         .acting_as(&user)
@@ -97,7 +97,7 @@ async fn users_can_create_their_profile_with_an_avatar(app: Application) -> lara
         .expect("profile was created");
 
     assert!(
-        profile.avatar_url.contains("/rustfs/files/profiles/"),
+        profile.avatar_url.contains("/s3/files/profiles/"),
         "unexpected avatar URL: {}",
         profile.avatar_url
     );
@@ -116,7 +116,7 @@ async fn users_can_create_their_profile_with_an_avatar(app: Application) -> lara
 #[laravel::test]
 async fn users_can_update_their_profile_without_replacing_the_avatar(app: Application) -> laravel::Result<()> {
     let user = common::admin().await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
     disk.put("files/profiles/old.png", "old avatar").await?;
     create!(ProfileModel {
         user: &user,
@@ -161,7 +161,7 @@ async fn users_can_update_their_profile_without_replacing_the_avatar(app: Applic
 #[laravel::test]
 async fn users_can_replace_their_profile_avatar(app: Application) -> laravel::Result<()> {
     let user = common::admin().await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
     disk.put("files/profiles/old.png", "old avatar").await?;
     create!(ProfileModel {
         user: &user,
@@ -193,7 +193,7 @@ async fn users_can_replace_their_profile_avatar(app: Application) -> laravel::Re
 
     assert_ne!(updated.avatar_url, "https://cdn.example.com/old.png");
     assert!(
-        updated.avatar_url.contains("/rustfs/files/profiles/"),
+        updated.avatar_url.contains("/s3/files/profiles/"),
         "unexpected avatar URL: {}",
         updated.avatar_url
     );
@@ -228,7 +228,7 @@ async fn profile_update_validates_input(app: Application) -> laravel::Result<()>
 #[laravel::test]
 async fn profile_update_rejects_a_non_image_avatar(app: Application) -> laravel::Result<()> {
     let user = common::admin().await?;
-    let disk = storage::fake("rustfs")?;
+    let disk = storage::fake("s3")?;
 
     app.put("/profile")
         .acting_as(&user)

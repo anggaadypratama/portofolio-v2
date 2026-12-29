@@ -17,7 +17,7 @@ async fn contacts_are_uploaded_to_real_rustfs(app: Application) -> laravel::Resu
         password_hash: "password",
     })
     .await?;
-    let disk = storage::disk("rustfs")?;
+    let disk = storage::disk("s3")?;
 
     let before: HashSet<String> = disk
         .all_files("files/contacts")
