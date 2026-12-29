@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use laravel::time::civil::Date;
 use laravel::validation::Valid;
 
-use crate::actions::works::{experience_delete, experience_store, experience_update};
+use crate::actions::works::{experience_delete, experience_index, experience_store, experience_update};
 use crate::models::Experience as ExperienceModel;
 
 #[laravel::input]
@@ -24,12 +24,7 @@ pub struct ExperienceInput {
 }
 
 pub async fn index() -> laravel::Result<Page> {
-    let experiences = ExperienceModel::query()
-        .filter(ExperienceModel::deleted_at.is_null())
-        .order_by(ExperienceModel::start_date.desc())
-        .order_by(ExperienceModel::created_at.desc())
-        .get()
-        .await?;
+    let experiences = experience_index::execute().await?;
 
     Ok(inertia::render("admin/experiences/Index", props! { experiences }))
 }

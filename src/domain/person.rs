@@ -1,8 +1,11 @@
+use std::any::Any;
+
 use laravel::http::UploadedFile;
 use laravel::str::{self, Str};
 
 pub static TABLE_CONTACT: &str = "contacts";
 pub static FILE_LOC_CONTACT: &str = "contacts";
+pub static FILE_LOC_PROFILE: &str = "profiles";
 
 pub struct Contact {
     pub platform: String,
@@ -41,11 +44,13 @@ impl Contact {
     }
 }
 
-pub fn build_file_name(contact: &Contact, icon: &UploadedFile) -> String {
+pub fn build_file_name<T, F>(data: T, icon: &UploadedFile, cb: F) -> String
+where
+    F: Fn(T) -> String,
+{
     let extension = icon.extension().unwrap_or("png");
-    let platform = contact.platform.slug();
-    let username = contact.username.slug();
+    let string_builder = cb(data);
     let suffix = str::random(8);
 
-    format!("{platform}-{username}-{suffix}.{extension}")
+    format!("{string_builder}-{suffix}.{extension}")
 }

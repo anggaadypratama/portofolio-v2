@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use laravel::time::civil::Date;
 use laravel::validation::Valid;
 
-use crate::actions::practice::{education_delete, education_store, education_update};
+use crate::actions::practice::{education_delete, education_index, education_store, education_update};
 use crate::models::Education as EducationModel;
 
 #[laravel::input]
@@ -25,11 +25,7 @@ pub struct EducationInput {
 }
 
 pub async fn index() -> laravel::Result<Page> {
-    let educations = EducationModel::query()
-        .filter(EducationModel::deleted_at.is_null())
-        .order_by(EducationModel::start_date.desc())
-        .get()
-        .await?;
+    let educations = education_index::execute().await?;
 
     Ok(inertia::render("admin/educations/Index", props! { educations }))
 }

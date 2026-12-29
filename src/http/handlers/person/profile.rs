@@ -1,8 +1,9 @@
+use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use crate::actions::person::profile_update;
-use crate::models::{Profile as ProfileModel, User};
+use crate::actions::person::{profile_find, profile_update};
+use crate::models::User;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -13,15 +14,12 @@ pub struct ProfileInput {
     about: String,
     #[validate(required, max_length(255))]
     location: String,
-    #[validate(url, max_length(2048))]
-    avatar_url: Option<String>,
+    #[validate(image, max_kilobytes(2048))]
+    avatar: Option<UploadedFile>,
 }
 
 pub async fn edit(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
-    let profile = ProfileModel::query()
-        .filter(ProfileModel::deleted_at.is_null() & ProfileModel::user_id.eq(user.id))
-        .first()
-        .await?;
+    let profile = profile_find::execute(&user).await?;
 
     Ok(inertia::render(
         "admin/Profile",
@@ -41,7 +39,7 @@ pub async fn update(
             headline: form.headline,
             about: form.about,
             location: form.location,
-            avatar_url: form.avatar_url,
+            avatar: form.avatar,
         },
     )
     .await?;

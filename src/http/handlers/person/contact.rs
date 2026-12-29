@@ -1,4 +1,4 @@
-use crate::actions::person::contact::{contact_delete, contact_store, contact_update};
+use crate::actions::person::contact::{contact_delete, contact_index, contact_store, contact_update};
 use crate::domain::person::Contact;
 use crate::models::Contact as ContactModel;
 use laravel::http::UploadedFile;
@@ -39,12 +39,7 @@ pub struct UpdateContactInput {
 }
 
 pub async fn index() -> laravel::Result<Page> {
-    let contacts = ContactModel::query()
-        .filter(ContactModel::deleted_at.is_null())
-        .order_by(ContactModel::display_order.asc())
-        .order_by(ContactModel::created_at.desc())
-        .get()
-        .await?;
+    let contacts = contact_index::execute().await?;
 
     Ok(inertia::render("admin/contacts/Index", props! { contacts }))
 }

@@ -10,7 +10,11 @@ pub async fn execute(contact: Contact) -> laravel::Result<()> {
     };
 
     let file_loc = format!("files/{FILE_LOC_CONTACT}");
-    let filename = build_file_name(&contact, icon);
+    let filename = build_file_name(&contact, icon, |data| {
+        let platform = &data.platform;
+        let username = &data.username;
+        format!("{platform}-{username}")
+    });
 
     let icon_path = icon.store_as(file_loc, filename).disk("rustfs").await?;
 

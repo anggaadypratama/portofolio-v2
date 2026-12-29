@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use laravel::str::Uuid;
 use laravel::validation::Valid;
 
-use crate::actions::practice::{tool_delete, tool_store, tool_update};
+use crate::actions::practice::{category_index, tool_delete, tool_index, tool_store, tool_update};
 use crate::models::{SkillCategory as CategoryModel, Tool as ToolModel};
 
 #[laravel::input]
@@ -29,18 +29,13 @@ pub struct UpdateToolInput {
 }
 
 pub async fn index() -> laravel::Result<Page> {
-    let tools = ToolModel::query()
-        .filter(ToolModel::deleted_at.is_null())
-        .with(ToolModel::category)
-        .order_by(ToolModel::name.asc())
-        .get()
-        .await?;
+    let tools = tool_index::execute().await?;
 
     Ok(inertia::render("admin/skills/tools/Index", props! { tools }))
 }
 
 pub async fn create() -> laravel::Result<Page> {
-    let categories = active_categories().await?;
+    let categories = category_index::execute().await?;
 
     Ok(inertia::render(
         "admin/skills/tools/Form",
@@ -67,7 +62,7 @@ pub async fn store(Valid(form): Valid<StoreToolInput>) -> laravel::Result<Redire
 pub async fn edit(tool: ToolModel) -> laravel::Result<Page> {
     laravel::abort_if(tool.deleted_at.is_some(), 404)?;
 
-    let categories = active_categories().await?;
+    let categories = category_index::execute().await?;
 
     Ok(inertia::render("admin/skills/tools/Form", props! { tool, categories }))
 }
@@ -98,13 +93,4 @@ pub async fn destroy(tool: ToolModel) -> laravel::Result<Redirect> {
     inertia::flash("toast", "Tool dihapus.")?;
 
     Ok(redirect!(crate::http::handlers::practice::skills::tool::index))
-}
-
-async fn active_categories() -> laravel::Result<Vec<CategoryModel>> {
-    CategoryModel::query()
-        .filter(CategoryModel::deleted_at.is_null())
-        .order_by(CategoryModel::display_order.asc())
-        .order_by(CategoryModel::created_at.asc())
-        .get()
-        .await
 }

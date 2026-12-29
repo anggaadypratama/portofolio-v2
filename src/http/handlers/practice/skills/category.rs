@@ -2,7 +2,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::Valid;
 
-use crate::actions::practice::{category_delete, category_store, category_update};
+use crate::actions::practice::{category_delete, category_index, category_store, category_update};
 use crate::models::SkillCategory as CategoryModel;
 
 #[laravel::input]
@@ -26,12 +26,7 @@ pub struct UpdateCategoryInput {
 }
 
 pub async fn index() -> laravel::Result<Page> {
-    let categories = CategoryModel::query()
-        .filter(CategoryModel::deleted_at.is_null())
-        .order_by(CategoryModel::display_order.asc())
-        .order_by(CategoryModel::created_at.asc())
-        .get()
-        .await?;
+    let categories = category_index::execute().await?;
 
     Ok(inertia::render("admin/skills/categories/Index", props! { categories }))
 }

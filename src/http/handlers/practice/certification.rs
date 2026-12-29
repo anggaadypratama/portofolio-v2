@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use laravel::time::civil::Date;
 use laravel::validation::Valid;
 
-use crate::actions::practice::{certification_delete, certification_store, certification_update};
+use crate::actions::practice::{certification_delete, certification_index, certification_store, certification_update};
 use crate::models::Certification as CertificationModel;
 
 #[laravel::input]
@@ -26,11 +26,7 @@ pub struct CertificationInput {
 }
 
 pub async fn index() -> laravel::Result<Page> {
-    let certifications = CertificationModel::query()
-        .filter(CertificationModel::deleted_at.is_null())
-        .order_by(CertificationModel::issue_date.desc())
-        .get()
-        .await?;
+    let certifications = certification_index::execute().await?;
 
     Ok(inertia::render("admin/certifications/Index", props! { certifications }))
 }

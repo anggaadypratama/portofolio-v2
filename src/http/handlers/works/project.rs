@@ -4,10 +4,11 @@ use laravel::str::Uuid;
 use laravel::time::civil::Date;
 use laravel::validation::Valid;
 
-use crate::actions::works::{project_delete, project_store, project_update};
-use crate::models::{
-    Experience, Project as ProjectModel, ProjectImage as ProjectImageModel, ProjectLink as ProjectLinkModel, Tool,
+use crate::actions::practice::tool_active;
+use crate::actions::works::{
+    experience_active, project_delete, project_find, project_index, project_store, project_update,
 };
+use crate::models::{Experience, Project as ProjectModel, Tool};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -58,19 +59,14 @@ pub struct UpdateProjectInput {
 }
 
 pub async fn index() -> laravel::Result<Page> {
-    let projects = ProjectModel::query()
-        .filter(ProjectModel::deleted_at.is_null())
-        .order_by(ProjectModel::is_featured.desc())
-        .order_by(ProjectModel::start_date.desc())
-        .get()
-        .await?;
+    let projects = project_index::execute().await?;
 
     Ok(inertia::render("admin/projects/Index", props! { projects }))
 }
 
 pub async fn create() -> laravel::Result<Page> {
-    let tools = active_tools().await?;
-    let experiences = active_experiences().await?;
+    let tools = tool_active::execute().await?;
+    let experiences = experience_active::execute().await?;
 
     Ok(inertia::render(
         "admin/projects/Form",
@@ -104,27 +100,9 @@ pub async fn store(Valid(form): Valid<StoreProjectInput>) -> laravel::Result<Red
 pub async fn edit(project: ProjectModel) -> laravel::Result<Page> {
     laravel::abort_if(project.deleted_at.is_some(), 404)?;
 
-    let project = ProjectModel::query()
-        .filter(ProjectModel::id.eq(project.id))
-        .with((
-            ProjectModel::tools.query(|tools| tools.filter(Tool::deleted_at.is_null()).order_by(Tool::name.asc())),
-            ProjectModel::links.query(|links| {
-                links
-                    .filter(ProjectLinkModel::deleted_at.is_null())
-                    .order_by(ProjectLinkModel::created_at.asc())
-            }),
-            ProjectModel::images.query(|images| {
-                images
-                    .filter(ProjectImageModel::deleted_at.is_null())
-                    .order_by(ProjectImageModel::display_order.asc())
-                    .order_by(ProjectImageModel::created_at.asc())
-            }),
-        ))
-        .first_or_fail()
-        .await?;
-
-    let tools = active_tools().await?;
-    let experiences = active_experiences().await?;
+    let project = project_find::execute(project.id).await?;
+    let tools = tool_active::execute().await?;
+    let experiences = experience_active::execute().await?;
 
     Ok(inertia::render(
         "admin/projects/Form",
@@ -168,20 +146,4 @@ pub async fn destroy(project: ProjectModel) -> laravel::Result<Redirect> {
     inertia::flash("toast", "Proyek dihapus.")?;
 
     Ok(redirect!(crate::http::handlers::works::project::index))
-}
-
-async fn active_tools() -> laravel::Result<Vec<Tool>> {
-    Tool::query()
-        .filter(Tool::deleted_at.is_null())
-        .order_by(Tool::name.asc())
-        .get()
-        .await
-}
-
-async fn active_experiences() -> laravel::Result<Vec<Experience>> {
-    Experience::query()
-        .filter(Experience::deleted_at.is_null())
-        .order_by(Experience::start_date.desc())
-        .get()
-        .await
 }

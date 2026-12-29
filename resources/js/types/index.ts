@@ -26,6 +26,7 @@ export interface Profile {
     about: string;
     location: string;
     avatar_url: string;
+    avatar_path: string | null;
     created_at: string;
     updated_at: string;
     user?: AuthUser;

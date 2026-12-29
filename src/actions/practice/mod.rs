@@ -1,12 +1,17 @@
 pub mod category_delete;
+pub mod category_index;
 pub mod category_store;
 pub mod category_update;
 pub mod certification_delete;
+pub mod certification_index;
 pub mod certification_store;
 pub mod certification_update;
 pub mod education_delete;
+pub mod education_index;
 pub mod education_store;
 pub mod education_update;
+pub mod tool_active;
 pub mod tool_delete;
+pub mod tool_index;
 pub mod tool_store;
 pub mod tool_update;

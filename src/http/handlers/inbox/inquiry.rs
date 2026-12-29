@@ -1,7 +1,7 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use crate::actions::inbox::{inquiry_delete, inquiry_update};
+use crate::actions::inbox::{inquiry_delete, inquiry_index, inquiry_update};
 use crate::models::Inquiry as InquiryModel;
 use crate::models::InquiryStatus;
 
@@ -23,13 +23,7 @@ pub struct InquiryFilters {
 }
 
 pub async fn index(Query(filters): Query<InquiryFilters>) -> laravel::Result<Page> {
-    let mut query = InquiryModel::query().filter(InquiryModel::deleted_at.is_null());
-
-    if let Some(status) = filters.status.as_deref().and_then(parse_status) {
-        query = query.filter(InquiryModel::status.eq(status));
-    }
-
-    let inquiries = query.order_by(InquiryModel::created_at.desc()).get().await?;
+    let inquiries = inquiry_index::execute(filters.status.as_deref()).await?;
 
     Ok(inertia::render(
         "admin/inquiries/Index",
@@ -64,14 +58,4 @@ pub async fn destroy(inquiry: InquiryModel) -> laravel::Result<Redirect> {
     inertia::flash("toast", "Pesan dipindahkan ke arsip terhapus.")?;
 
     Ok(redirect!(crate::http::handlers::inbox::inquiry::index))
-}
-
-fn parse_status(value: &str) -> Option<InquiryStatus> {
-    match value {
-        "unread" => Some(InquiryStatus::Unread),
-        "read" => Some(InquiryStatus::Read),
-        "replied" => Some(InquiryStatus::Replied),
-        "archived" => Some(InquiryStatus::Archived),
-        _ => None,
-    }
 }

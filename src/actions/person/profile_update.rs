@@ -1,12 +1,16 @@
+use crate::domain::person::{FILE_LOC_PROFILE, build_file_name};
 use crate::models::Profile as ProfileModel;
 use crate::models::User;
+use laravel::http::UploadedFile;
+
 use laravel::model::{create, update};
+use laravel::storage;
 
 pub struct ProfileInput {
     pub headline: String,
     pub about: String,
     pub location: String,
-    pub avatar_url: Option<String>,
+    pub avatar: Option<UploadedFile>,
 }
 
 pub async fn execute(user: &User, input: ProfileInput) -> laravel::Result<()> {
@@ -15,25 +19,71 @@ pub async fn execute(user: &User, input: ProfileInput) -> laravel::Result<()> {
         .first()
         .await?;
 
-    let avatar_url = input.avatar_url.unwrap_or_default();
+    let Some(avatar_picture) = input.avatar.as_ref() else {
+        return match existing {
+            Some(mut profile) => update!(profile {
+                headline: input.headline,
+                about: input.about,
+                location: input.location,
+            })
+            .await
+            .map(|_| ()),
+            None => create!(ProfileModel {
+                user,
+                headline: input.headline,
+                about: input.about,
+                location: input.location,
+                avatar_url: String::new(),
+                avatar_path: None,
+            })
+            .await
+            .map(|_| ()),
+        };
+    };
 
-    if let Some(mut profile) = existing {
-        update!(profile {
-            headline: input.headline,
-            about: input.about,
-            location: input.location,
-            avatar_url,
-        })
-        .await?;
-    } else {
-        create!(ProfileModel {
-            user,
-            headline: input.headline,
-            about: input.about,
-            location: input.location,
-            avatar_url,
-        })
-        .await?;
+    let old_avatar_path = existing.as_ref().and_then(|profile| profile.avatar_path.clone());
+    let file_loc = format!("files/{FILE_LOC_PROFILE}");
+
+    let filename = build_file_name(user, avatar_picture, |data| data.name.clone());
+
+    let avatar_path = avatar_picture.store_as(file_loc, filename).disk("rustfs").await?;
+
+    let saved = async {
+        let avatar_url = storage::disk("rustfs")?.url(&avatar_path).await?;
+
+        match existing {
+            Some(mut profile) => update!(profile {
+                headline: input.headline,
+                about: input.about,
+                location: input.location,
+                avatar_url,
+                avatar_path: Some(avatar_path.clone()),
+            })
+            .await
+            .map(|_| ()),
+            None => create!(ProfileModel {
+                user,
+                headline: input.headline,
+                about: input.about,
+                location: input.location,
+                avatar_url,
+                avatar_path: Some(avatar_path.clone()),
+            })
+            .await
+            .map(|_| ()),
+        }
+    }
+    .await;
+
+    if let Err(error) = saved {
+        let _ = storage::disk("rustfs")?.delete(&avatar_path).await;
+        return Err(error);
+    }
+
+    if let Some(old_avatar_path) = old_avatar_path
+        && old_avatar_path != avatar_path
+    {
+        let _ = storage::disk("rustfs")?.delete(&old_avatar_path).await;
     }
 
     Ok(())
