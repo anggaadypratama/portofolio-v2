@@ -43,14 +43,3 @@ impl Contact {
         self
     }
 }
-
-pub fn build_file_name<T, F>(data: T, icon: &UploadedFile, cb: F) -> String
-where
-    F: Fn(T) -> String,
-{
-    let extension = icon.extension().unwrap_or("png");
-    let string_builder = cb(data);
-    let suffix = str::random(8);
-
-    format!("{string_builder}-{suffix}.{extension}")
-}

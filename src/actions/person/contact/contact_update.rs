@@ -1,6 +1,7 @@
 use crate::domain::person::Contact;
-use crate::domain::person::{FILE_LOC_CONTACT, build_file_name};
+use crate::domain::person::FILE_LOC_CONTACT;
 use crate::models::Contact as ContactModel;
+use crate::support::file::build_file_name;
 use laravel::model::update;
 use laravel::storage;
 

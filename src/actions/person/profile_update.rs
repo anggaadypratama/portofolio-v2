@@ -1,6 +1,7 @@
-use crate::domain::person::{FILE_LOC_PROFILE, build_file_name};
+use crate::domain::person::FILE_LOC_PROFILE;
 use crate::models::Profile as ProfileModel;
 use crate::models::User;
+use crate::support::file::build_file_name;
 use laravel::http::UploadedFile;
 
 use laravel::model::{create, update};
