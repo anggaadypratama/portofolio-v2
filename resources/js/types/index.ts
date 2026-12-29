@@ -49,6 +49,7 @@ export interface Tool {
     category_id: string;
     name: string;
     icon_url: string;
+    icon_path: string | null;
     created_at: string;
     updated_at: string;
     category?: SkillCategory;
@@ -74,6 +75,7 @@ export interface ProjectImage {
     id: string;
     project_id: string;
     image_url: string;
+    image_path: string | null;
     caption: string | null;
     is_cover: boolean;
     display_order: number;
@@ -117,6 +119,7 @@ export interface Certification {
     credential_id: string | null;
     credential_url: string | null;
     badge_url: string | null;
+    badge_path: string | null;
 }
 
 export interface Contact {

@@ -9,6 +9,7 @@ pub struct ProjectImage {
     pub id: Uuid,
     pub project_id: Uuid,
     pub image_url: String,
+    pub image_path: Option<String>,
     pub caption: Option<String>,
     #[default]
     pub is_cover: bool,

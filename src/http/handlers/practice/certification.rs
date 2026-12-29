@@ -1,3 +1,4 @@
+use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::time::civil::Date;
@@ -21,8 +22,10 @@ pub struct CertificationInput {
     credential_id: Option<String>,
     #[validate(url, max_length(255))]
     credential_url: Option<String>,
-    #[validate(url, max_length(255))]
-    badge_url: Option<String>,
+    #[validate(image, max_kilobytes(2048))]
+    badge: Option<UploadedFile>,
+    #[serde(default)]
+    remove_badge: bool,
 }
 
 pub async fn index() -> laravel::Result<Page> {
@@ -48,7 +51,8 @@ pub async fn store(Valid(form): Valid<CertificationInput>) -> laravel::Result<Re
         expiration_date: form.expiration_date,
         credential_id: form.credential_id,
         credential_url: form.credential_url,
-        badge_url: form.badge_url,
+        badge: form.badge,
+        remove_badge: form.remove_badge,
     })
     .await?;
 
@@ -78,7 +82,8 @@ pub async fn update(
             expiration_date: form.expiration_date,
             credential_id: form.credential_id,
             credential_url: form.credential_url,
-            badge_url: form.badge_url,
+            badge: form.badge,
+            remove_badge: form.remove_badge,
         },
     )
     .await?;

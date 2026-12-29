@@ -1,7 +1,5 @@
-use std::any::Any;
-
 use laravel::http::UploadedFile;
-use laravel::str::{self, Str};
+use laravel::str::{self};
 
 pub static TABLE_CONTACT: &str = "contacts";
 pub static FILE_LOC_CONTACT: &str = "contacts";

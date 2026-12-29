@@ -1,7 +1,9 @@
 mod common;
 
 use app::models::{Project as ProjectModel, SkillCategory as CategoryModel, Tool as ToolModel};
+use laravel::http::client::Attachment;
 use laravel::model::create;
+use laravel::storage;
 use laravel::testing::prelude::*;
 use laravel::time::civil::date;
 
@@ -80,6 +82,7 @@ async fn admin_skill_pages_render(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn categories_and_tools_crud_and_cascade_soft_delete(app: Application) -> laravel::Result<()> {
     let user = common::admin().await?;
+    let disk = storage::fake("s3")?;
 
     app.post("/skills/categories")
         .acting_as(&user)
@@ -114,11 +117,8 @@ async fn categories_and_tools_crud_and_cascade_soft_delete(app: Application) -> 
     app.post("/skills/tools")
         .acting_as(&user)
         .from("/skills/tools/create")
-        .form([
-            ("category_id", category_id.as_str()),
-            ("name", "Svelte"),
-            ("icon_url", "https://example.com/svelte.svg"),
-        ])
+        .attach("icon", Attachment::fake_image("svelte.png", 16, 16))
+        .form([("category_id", category_id.as_str()), ("name", "Svelte")])
         .await
         .assert_redirect_to("/skills/tools");
 
@@ -128,15 +128,20 @@ async fn categories_and_tools_crud_and_cascade_soft_delete(app: Application) -> 
         .await?
         .expect("tool was created");
     assert_eq!(tool.category_id, category.id);
+    assert!(
+        tool.icon_url.contains("/s3/files/tools/"),
+        "unexpected icon URL: {}",
+        tool.icon_url
+    );
+    let icon_path = tool.icon_path.as_deref().expect("icon path is stored");
+    assert!(icon_path.starts_with("files/tools/"));
+    disk.assert_exists(icon_path).await;
+    let first_icon_path = icon_path.to_string();
 
     app.put(format!("/skills/tools/{}", tool.id))
         .acting_as(&user)
         .from("/skills/tools")
-        .form([
-            ("category_id", category_id.as_str()),
-            ("name", "Svelte 5"),
-            ("icon_url", "https://example.com/svelte5.svg"),
-        ])
+        .form([("category_id", category_id.as_str()), ("name", "Svelte 5")])
         .await
         .assert_redirect_to("/skills/tools");
 
@@ -146,6 +151,28 @@ async fn categories_and_tools_crud_and_cascade_soft_delete(app: Application) -> 
         .await?
         .expect("tool still exists");
     assert_eq!(updated_tool.name, "Svelte 5");
+    assert_eq!(updated_tool.icon_url, tool.icon_url);
+    assert_eq!(updated_tool.icon_path.as_deref(), Some(first_icon_path.as_str()));
+    disk.assert_exists(&first_icon_path).await;
+
+    app.put(format!("/skills/tools/{}", tool.id))
+        .acting_as(&user)
+        .from("/skills/tools")
+        .attach("icon", Attachment::fake_image("svelte-5.png", 16, 16))
+        .form([("category_id", category_id.as_str()), ("name", "Svelte 5")])
+        .await
+        .assert_redirect_to("/skills/tools");
+
+    let updated_tool = ToolModel::query()
+        .filter(ToolModel::id.eq(tool.id))
+        .first()
+        .await?
+        .expect("tool still exists");
+    assert_ne!(updated_tool.icon_url, tool.icon_url);
+    let new_icon_path = updated_tool.icon_path.as_deref().expect("icon path is stored");
+    assert_ne!(new_icon_path, first_icon_path.as_str());
+    disk.assert_missing(&first_icon_path).await;
+    disk.assert_exists(new_icon_path).await;
 
     let project = create!(ProjectModel {
         title: "Proyek Terkait",
@@ -178,6 +205,7 @@ async fn categories_and_tools_crud_and_cascade_soft_delete(app: Application) -> 
         .await?
         .expect("tool still exists");
     assert!(tool.deleted_at.is_some());
+    disk.assert_missing(new_icon_path).await;
 
     assert!(project.tools().get().await?.is_empty());
 
@@ -209,13 +237,13 @@ async fn skills_validation_rejects_duplicates_and_unknown_category(app: Applicat
     app.post("/skills/tools")
         .acting_as(&user)
         .from("/skills/tools/create")
+        .attach("icon", Attachment::fake("icon.png", 1))
         .form([
             ("category_id", "00000000-0000-0000-0000-000000000000"),
             ("name", "Svelte"),
-            ("icon_url", "not-a-url"),
         ])
         .await
-        .assert_redirect_back_with_errors(&["category_id", "name", "icon_url"]);
+        .assert_redirect_back_with_errors(&["category_id", "name", "icon"]);
 
     app.assert_database_count("skill_categories", 1).await;
     app.assert_database_count("tools", 1).await;

@@ -1,3 +1,4 @@
+use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::str::Uuid;
@@ -13,8 +14,8 @@ pub struct StoreToolInput {
     category_id: Uuid,
     #[validate(required, max_length(255), unique(ToolModel::name))]
     name: String,
-    #[validate(required, url, max_length(255))]
-    icon_url: String,
+    #[validate(required, image, max_kilobytes(2048))]
+    icon: Option<UploadedFile>,
 }
 
 #[laravel::input]
@@ -24,8 +25,8 @@ pub struct UpdateToolInput {
     category_id: Uuid,
     #[validate(required, max_length(255), unique(ToolModel::name, ignore = route("tool")))]
     name: String,
-    #[validate(required, url, max_length(255))]
-    icon_url: String,
+    #[validate(image, max_kilobytes(2048))]
+    icon: Option<UploadedFile>,
 }
 
 pub async fn index() -> laravel::Result<Page> {
@@ -50,7 +51,7 @@ pub async fn store(Valid(form): Valid<StoreToolInput>) -> laravel::Result<Redire
     tool_store::execute(tool_store::ToolInput {
         category_id: form.category_id,
         name: form.name,
-        icon_url: form.icon_url,
+        icon: form.icon,
     })
     .await?;
 
@@ -75,7 +76,7 @@ pub async fn update(tool: ToolModel, Valid(form): Valid<UpdateToolInput>) -> lar
         tool_store::ToolInput {
             category_id: form.category_id,
             name: form.name,
-            icon_url: form.icon_url,
+            icon: form.icon,
         },
     )
     .await?;

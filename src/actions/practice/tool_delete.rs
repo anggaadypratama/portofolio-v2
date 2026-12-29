@@ -1,4 +1,5 @@
 use laravel::model::update;
+use laravel::storage;
 
 use crate::models::Tool as ToolModel;
 
@@ -13,6 +14,10 @@ pub async fn execute(mut tool: ToolModel) -> laravel::Result<()> {
         deleted_at: laravel::now()
     })
     .await?;
+
+    if let Some(icon_path) = tool.icon_path.as_deref() {
+        let _ = storage::disk("s3")?.delete(icon_path).await;
+    }
 
     Ok(())
 }

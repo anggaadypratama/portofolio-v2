@@ -4,7 +4,9 @@ use app::models::{
     Experience as ExperienceModel, Project as ProjectModel, ProjectImage as ProjectImageModel,
     ProjectLink as ProjectLinkModel, SkillCategory, Tool,
 };
+use laravel::http::client::Attachment;
 use laravel::model::create;
+use laravel::storage;
 use laravel::testing::prelude::*;
 use laravel::time::civil::date;
 
@@ -181,6 +183,7 @@ async fn users_can_create_and_update_a_project_with_tools(app: Application) -> l
 #[laravel::test]
 async fn project_links_and_images_can_be_managed(app: Application) -> laravel::Result<()> {
     let user = common::admin().await?;
+    let disk = storage::fake("s3")?;
     let project = create!(ProjectModel {
         title: "Proyek Media",
         slug: "proyek-media",
@@ -203,24 +206,24 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
     app.post("/projects/proyek-media/images")
         .acting_as(&user)
         .from("/projects/proyek-media/edit")
-        .form([
-            ("image_url", "https://example.com/first.png"),
-            ("caption", "Gambar pertama"),
-            ("display_order", "0"),
-            ("is_cover", "1"),
-        ])
+        .form([("caption", "Tanpa gambar")])
+        .await
+        .assert_redirect_back()
+        .assert_invalid_in("image", &["image"]);
+
+    app.post("/projects/proyek-media/images")
+        .acting_as(&user)
+        .from("/projects/proyek-media/edit")
+        .attach("image", Attachment::fake_image("first.png", 16, 16))
+        .form([("caption", "Gambar pertama"), ("display_order", "0"), ("is_cover", "1")])
         .await
         .assert_redirect_to("/projects/proyek-media/edit");
 
     app.post("/projects/proyek-media/images")
         .acting_as(&user)
         .from("/projects/proyek-media/edit")
-        .form([
-            ("image_url", "https://example.com/second.png"),
-            ("caption", "Gambar kedua"),
-            ("display_order", "1"),
-            ("is_cover", "1"),
-        ])
+        .attach("image", Attachment::fake_image("second.png", 16, 16))
+        .form([("caption", "Gambar kedua"), ("display_order", "1"), ("is_cover", "1")])
         .await
         .assert_redirect_to("/projects/proyek-media/edit");
 
@@ -241,12 +244,25 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
     let cover_count = images.iter().filter(|image| image.is_cover).count();
     assert_eq!(cover_count, 1);
 
-    let second = &images[1];
+    for image in &images {
+        assert!(
+            image.image_url.contains("/s3/files/project-images/"),
+            "unexpected image URL: {}",
+            image.image_url
+        );
+        let image_path = image.image_path.as_deref().expect("image path is stored");
+        assert!(image_path.starts_with("files/project-images/"));
+        disk.assert_exists(image_path).await;
+    }
+
+    let first_path = images[0].image_path.clone().expect("first image path");
+    let second = images[1].clone();
+    let second_path = second.image_path.clone().expect("second image path");
+
     app.put(format!("/projects/proyek-media/images/{}", second.id))
         .acting_as(&user)
         .from("/projects/proyek-media/edit")
         .form([
-            ("image_url", "https://example.com/second.png"),
             ("caption", "Keterangan diperbarui"),
             ("display_order", "5"),
             ("is_cover", "1"),
@@ -261,11 +277,40 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
         .expect("image still exists");
     assert_eq!(updated_image.caption.as_deref(), Some("Keterangan diperbarui"));
     assert_eq!(updated_image.display_order, 5);
+    assert_eq!(updated_image.image_url, second.image_url);
+    assert_eq!(updated_image.image_path.as_deref(), Some(second_path.as_str()));
+    disk.assert_exists(&second_path).await;
+
+    app.put(format!("/projects/proyek-media/images/{}", second.id))
+        .acting_as(&user)
+        .from("/projects/proyek-media/edit")
+        .attach("image", Attachment::fake_image("replacement.png", 16, 16))
+        .form([
+            ("caption", "Keterangan diperbarui"),
+            ("display_order", "5"),
+            ("is_cover", "1"),
+        ])
+        .await
+        .assert_redirect_to("/projects/proyek-media/edit");
+
+    let replaced_image = ProjectImageModel::query()
+        .filter(ProjectImageModel::id.eq(second.id))
+        .first()
+        .await?
+        .expect("image still exists");
+    assert_ne!(replaced_image.image_url, second.image_url);
+    let replacement_path = replaced_image.image_path.as_deref().expect("replacement image path");
+    assert_ne!(replacement_path, second_path.as_str());
+    disk.assert_missing(&second_path).await;
+    disk.assert_exists(replacement_path).await;
 
     app.delete(format!("/projects/proyek-media/images/{}", second.id))
         .acting_as(&user)
         .await
         .assert_redirect_to("/projects/proyek-media/edit");
+    disk.assert_missing(replacement_path).await;
+    disk.assert_exists(&first_path).await;
+
     app.delete(format!("/projects/proyek-media/links/{}", links[0].id))
         .acting_as(&user)
         .await
@@ -290,6 +335,8 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
 #[laravel::test]
 async fn project_deletion_behaviour(app: Application) -> laravel::Result<()> {
     let user = common::admin().await?;
+    let disk = storage::fake("s3")?;
+    disk.put("files/project-images/proyek-cms.png", "cover").await?;
     let category = create!(SkillCategory {
         name: "Frontend",
         display_order: 1,
@@ -322,6 +369,7 @@ async fn project_deletion_behaviour(app: Application) -> laravel::Result<()> {
     create!(ProjectImageModel {
         project_id: project.id,
         image_url: "https://example.com/cover.png",
+        image_path: Some("files/project-images/proyek-cms.png".to_string()),
         caption: None,
         is_cover: true,
         display_order: 0,
@@ -354,6 +402,7 @@ async fn project_deletion_behaviour(app: Application) -> laravel::Result<()> {
         .get()
         .await?;
     assert!(images.iter().all(|image| image.deleted_at.is_some()));
+    disk.assert_missing("files/project-images/proyek-cms.png").await;
 
     app.get("/projects/proyek-publik").await.assert_status(405);
 

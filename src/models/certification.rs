@@ -12,6 +12,7 @@ pub struct Certification {
     pub credential_id: Option<String>,
     pub credential_url: Option<String>,
     pub badge_url: Option<String>,
+    pub badge_path: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub deleted_at: Option<Timestamp>,

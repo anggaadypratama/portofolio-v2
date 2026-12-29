@@ -1,5 +1,6 @@
 use crate::models::{Project as ProjectModel, ProjectImage as ProjectImageModel, ProjectLink as ProjectLinkModel};
 use laravel::model::update;
+use laravel::storage;
 
 pub async fn execute(project: ProjectModel) -> laravel::Result<()> {
     let links = ProjectLinkModel::query()
@@ -26,6 +27,10 @@ pub async fn execute(project: ProjectModel) -> laravel::Result<()> {
             deleted_at: laravel::now()
         })
         .await?;
+
+        if let Some(image_path) = image.image_path.as_deref() {
+            let _ = storage::disk("s3")?.delete(image_path).await;
+        }
     }
 
     let tools = project.tools().get().await?;

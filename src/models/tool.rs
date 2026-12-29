@@ -10,6 +10,7 @@ pub struct Tool {
     pub category_id: Uuid,
     pub name: String,
     pub icon_url: String,
+    pub icon_path: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub deleted_at: Option<Timestamp>,
