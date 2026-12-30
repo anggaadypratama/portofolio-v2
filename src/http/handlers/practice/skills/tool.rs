@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::str::Uuid;
 use laravel::validation::Valid;
 
-use crate::actions::practice::{category_index, tool_delete, tool_index, tool_store, tool_update};
+use crate::actions::practice::{category_index, tool_delete, tool_find, tool_index, tool_store, tool_update};
 use crate::models::{SkillCategory as CategoryModel, Tool as ToolModel};
 
 #[laravel::input]
@@ -29,20 +29,28 @@ pub struct UpdateToolInput {
     icon: Option<UploadedFile>,
 }
 
-pub async fn index() -> laravel::Result<Page> {
-    let tools = tool_index::execute().await?;
-
-    Ok(inertia::render("admin/skills/tools/Index", props! { tools }))
+#[laravel::query]
+pub struct ToolFilters {
+    pub tool_id: Option<Uuid>,
 }
 
-pub async fn create() -> laravel::Result<Page> {
+pub async fn index(Query(filters): Query<ToolFilters>) -> laravel::Result<Page> {
+    let tools = tool_index::execute().await?;
     let categories = category_index::execute().await?;
+    let tool_id = filters.tool_id;
 
     Ok(inertia::render(
-        "admin/skills/tools/Form",
+        "admin/skills/tools/Index",
         props! {
-            tool => Option::<ToolModel>::None,
+            tools,
             categories,
+            tool => inertia::optional(async move || {
+                let Some(id) = tool_id else {
+                    return Ok(Option::<ToolModel>::None);
+                };
+
+                tool_find::execute(id).await.map(Some)
+            }),
         },
     ))
 }
@@ -58,14 +66,6 @@ pub async fn store(Valid(form): Valid<StoreToolInput>) -> laravel::Result<Redire
     inertia::flash("toast", "Tool ditambahkan.")?;
 
     Ok(redirect!(crate::http::handlers::practice::skills::tool::index))
-}
-
-pub async fn edit(tool: ToolModel) -> laravel::Result<Page> {
-    laravel::abort_if(tool.deleted_at.is_some(), 404)?;
-
-    let categories = category_index::execute().await?;
-
-    Ok(inertia::render("admin/skills/tools/Form", props! { tool, categories }))
 }
 
 pub async fn update(tool: ToolModel, Valid(form): Valid<UpdateToolInput>) -> laravel::Result<Redirect> {

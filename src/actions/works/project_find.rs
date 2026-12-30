@@ -8,6 +8,7 @@ use crate::models::{
 pub async fn execute(project_id: Uuid) -> laravel::Result<ProjectModel> {
     ProjectModel::query()
         .filter(ProjectModel::id.eq(project_id))
+        .filter(ProjectModel::deleted_at.is_null())
         .with((
             ProjectModel::tools.query(|tools| tools.filter(Tool::deleted_at.is_null()).order_by(Tool::name.asc())),
             ProjectModel::links.query(|links| {

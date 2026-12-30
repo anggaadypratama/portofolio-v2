@@ -28,7 +28,7 @@ pub async fn store(project: ProjectModel, Valid(form): Valid<ProjectLinkInput>) 
 
     inertia::flash("toast", "Tautan proyek ditambahkan.")?;
 
-    Ok(redirect!(crate::http::handlers::works::project::edit, &project))
+    Ok(redirect!(crate::http::handlers::works::project::index))
 }
 
 pub async fn destroy(project: ProjectModel, project_link: ProjectLinkModel) -> laravel::Result<Redirect> {
@@ -41,5 +41,5 @@ pub async fn destroy(project: ProjectModel, project_link: ProjectLinkModel) -> l
 
     inertia::flash("toast", "Tautan proyek dihapus.")?;
 
-    Ok(redirect!(crate::http::handlers::works::project::edit, &project))
+    Ok(redirect!(crate::http::handlers::works::project::index))
 }

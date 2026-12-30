@@ -1,10 +1,13 @@
 use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::civil::Date;
 use laravel::validation::Valid;
 
-use crate::actions::practice::{certification_delete, certification_index, certification_store, certification_update};
+use crate::actions::practice::{
+    certification_delete, certification_find, certification_index, certification_store, certification_update,
+};
 use crate::models::Certification as CertificationModel;
 
 #[laravel::input]
@@ -28,17 +31,26 @@ pub struct CertificationInput {
     remove_badge: bool,
 }
 
-pub async fn index() -> laravel::Result<Page> {
-    let certifications = certification_index::execute().await?;
-
-    Ok(inertia::render("admin/certifications/Index", props! { certifications }))
+#[laravel::query]
+pub struct CertificationFilters {
+    pub certification_id: Option<Uuid>,
 }
 
-pub async fn create() -> laravel::Result<Page> {
+pub async fn index(Query(filters): Query<CertificationFilters>) -> laravel::Result<Page> {
+    let certifications = certification_index::execute().await?;
+    let certification_id = filters.certification_id;
+
     Ok(inertia::render(
-        "admin/certifications/Form",
+        "admin/certifications/Index",
         props! {
-            certification => Option::<CertificationModel>::None,
+            certifications,
+            certification => inertia::optional(async move || {
+                let Some(id) = certification_id else {
+                    return Ok(Option::<CertificationModel>::None);
+                };
+
+                certification_find::execute(id).await.map(Some)
+            }),
         },
     ))
 }
@@ -59,12 +71,6 @@ pub async fn store(Valid(form): Valid<CertificationInput>) -> laravel::Result<Re
     inertia::flash("toast", "Sertifikasi ditambahkan.")?;
 
     Ok(redirect!(crate::http::handlers::practice::certification::index))
-}
-
-pub async fn edit(certification: CertificationModel) -> laravel::Result<Page> {
-    laravel::abort_if(certification.deleted_at.is_some(), 404)?;
-
-    Ok(inertia::render("admin/certifications/Form", props! { certification }))
 }
 
 pub async fn update(

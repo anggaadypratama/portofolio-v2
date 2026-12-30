@@ -4,7 +4,6 @@
 
     import Badge from "@/components/atoms/Badge.svelte";
     import Button from "@/components/atoms/Button.svelte";
-    import ButtonLink from "@/components/atoms/ButtonLink.svelte";
     import Icon from "@/components/atoms/Icon.svelte";
     import Input from "@/components/atoms/Input.svelte";
     import Select from "@/components/atoms/Select.svelte";
@@ -20,9 +19,13 @@
         project: Project | null;
         tools: Tool[];
         experiences: Experience[];
+        onsuccess?: () => void;
+        onrefresh?: () => void;
+        oncancel: () => void;
     }
 
-    let { project, tools, experiences }: Props = $props();
+    let { project, tools, experiences, onsuccess, onrefresh, oncancel }: Props =
+        $props();
 
     const action = $derived(
         project ? `/projects/${project.slug}` : "/projects",
@@ -62,16 +65,8 @@
 </script>
 
 <div class="mx-auto max-w-5xl">
-    <a
-        href="/projects"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-primary-700 dark:text-gray-400 dark:hover:text-primary-300"
-    >
-        <Icon name="arrow-left" class="h-4 w-4" />
-        Kembali ke daftar proyek
-    </a>
-
     <div
-        class="mt-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-xs sm:p-8 dark:border-gray-800 dark:bg-gray-900"
+        class="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs sm:p-8 dark:border-gray-800 dark:bg-gray-900"
     >
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -91,7 +86,7 @@
                 </Badge>{/if}
         </div>
 
-        <Form {action} {method} class="mt-6 space-y-5">
+        <Form {action} {method} class="mt-6 space-y-5" onSuccess={onsuccess}>
             {#snippet children({ errors, processing })}
                 <div class="grid gap-4 sm:grid-cols-2">
                     <FormField
@@ -292,9 +287,14 @@
                               ? "Simpan proyek"
                               : "Tambah proyek"}
                     </Button>
-                    <ButtonLink href="/projects" variant="secondary" size="md">
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        size="md"
+                        onclick={oncancel}
+                    >
                         Batal
-                    </ButtonLink>
+                    </Button>
                     {#if project}
                         <a
                             href="/projects/{project.slug}"
@@ -361,6 +361,7 @@
                                     href="{editBase}/links/{link.id}"
                                     label="Hapus"
                                     message="Hapus tautan ini dari proyek?"
+                                    onsuccess={onrefresh}
                                 />
                             </li>
                         {/each}
@@ -372,6 +373,7 @@
                     method="post"
                     errorBag="link"
                     class="mt-5 space-y-3 border-t border-gray-100 pt-5 dark:border-gray-800"
+                    onSuccess={onrefresh}
                 >
                     {#snippet children({ errors, processing })}
                         <p
@@ -464,6 +466,7 @@
                                     errorBag="image"
                                     enctype="multipart/form-data"
                                     class="space-y-3 p-4"
+                                    onSuccess={onrefresh}
                                 >
                                     {#snippet children({ errors, processing })}
                                         <div
@@ -566,6 +569,7 @@
                                                     href="{editBase}/images/{image.id}"
                                                     label="Hapus"
                                                     message="Hapus gambar ini dari proyek?"
+                                                    onsuccess={onrefresh}
                                                 />
                                             </div>
                                         </div>
@@ -582,6 +586,7 @@
                     errorBag="image"
                     enctype="multipart/form-data"
                     class="mt-5 space-y-3 border-t border-gray-100 pt-5 dark:border-gray-800"
+                    onSuccess={onrefresh}
                 >
                     {#snippet children({ errors, processing })}
                         <p

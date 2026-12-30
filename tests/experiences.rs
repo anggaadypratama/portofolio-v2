@@ -35,19 +35,21 @@ async fn admin_experience_pages_render(app: Application) -> laravel::Result<()> 
         .has_count("experiences", 1)
         .equals("experiences.0.company_name", "PT Contoh");
 
-    app.get("/experiences/create")
+    let page = app
+        .get(format!("/experiences?experience_id={}", experience.id))
         .acting_as(&user)
         .await
-        .assert_inertia()
-        .component("admin/experiences/Form")
-        .has("experience");
+        .assert_inertia();
 
-    app.get(format!("/experiences/{}/edit", experience.id))
-        .acting_as(&user)
+    page.component("admin/experiences/Index")
+        .has_count("experiences", 1)
+        .equals("experiences.0.company_name", "PT Contoh")
+        .missing("experience");
+
+    page.reload_only(&["experience"])
         .await
-        .assert_inertia()
-        .component("admin/experiences/Form")
-        .equals("experience.role_title", "Frontend Engineer");
+        .equals("experience.role_title", "Frontend Engineer")
+        .missing("experiences");
 
     Ok(())
 }
@@ -58,7 +60,7 @@ async fn users_can_create_update_and_delete_an_experience(app: Application) -> l
 
     app.post("/experiences")
         .acting_as(&user)
-        .from("/experiences/create")
+        .from("/experiences")
         .form([
             ("company_name", "PT Contoh"),
             ("role_title", "Frontend Engineer"),
@@ -139,7 +141,7 @@ async fn experiences_validate_input(app: Application) -> laravel::Result<()> {
 
     app.post("/experiences")
         .acting_as(&user)
-        .from("/experiences/create")
+        .from("/experiences")
         .form([
             ("company_name", ""),
             ("role_title", ""),

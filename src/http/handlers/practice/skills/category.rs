@@ -1,8 +1,9 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::validation::Valid;
 
-use crate::actions::practice::{category_delete, category_index, category_store, category_update};
+use crate::actions::practice::{category_delete, category_find, category_index, category_store, category_update};
 use crate::models::SkillCategory as CategoryModel;
 
 #[laravel::input]
@@ -25,17 +26,26 @@ pub struct UpdateCategoryInput {
     display_order: i32,
 }
 
-pub async fn index() -> laravel::Result<Page> {
-    let categories = category_index::execute().await?;
-
-    Ok(inertia::render("admin/skills/categories/Index", props! { categories }))
+#[laravel::query]
+pub struct CategoryFilters {
+    pub category_id: Option<Uuid>,
 }
 
-pub async fn create() -> laravel::Result<Page> {
+pub async fn index(Query(filters): Query<CategoryFilters>) -> laravel::Result<Page> {
+    let categories = category_index::execute().await?;
+    let category_id = filters.category_id;
+
     Ok(inertia::render(
-        "admin/skills/categories/Form",
+        "admin/skills/categories/Index",
         props! {
-            category => Option::<CategoryModel>::None,
+            categories,
+            category => inertia::optional(async move || {
+                let Some(id) = category_id else {
+                    return Ok(Option::<CategoryModel>::None);
+                };
+
+                category_find::execute(id).await.map(Some)
+            }),
         },
     ))
 }
@@ -50,15 +60,6 @@ pub async fn store(Valid(form): Valid<StoreCategoryInput>) -> laravel::Result<Re
     inertia::flash("toast", "Kategori keterampilan ditambahkan.")?;
 
     Ok(redirect!(crate::http::handlers::practice::skills::category::index))
-}
-
-pub async fn edit(skill_category: CategoryModel) -> laravel::Result<Page> {
-    laravel::abort_if(skill_category.deleted_at.is_some(), 404)?;
-
-    Ok(inertia::render(
-        "admin/skills/categories/Form",
-        props! { category => skill_category },
-    ))
 }
 
 pub async fn update(

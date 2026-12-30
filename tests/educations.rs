@@ -36,18 +36,20 @@ async fn admin_education_pages_render(app: Application) -> laravel::Result<()> {
         .has_count("educations", 1)
         .equals("educations.0.institution_name", "Telkom University");
 
-    app.get("/educations/create")
+    let page = app
+        .get(format!("/educations?education_id={}", education.id))
         .acting_as(&user)
         .await
-        .assert_inertia()
-        .component("admin/educations/Form");
+        .assert_inertia();
 
-    app.get(format!("/educations/{}/edit", education.id))
-        .acting_as(&user)
+    page.component("admin/educations/Index")
+        .has_count("educations", 1)
+        .missing("education");
+
+    page.reload_only(&["education"])
         .await
-        .assert_inertia()
-        .component("admin/educations/Form")
-        .equals("education.degree", "Sarjana Terapan (D4)");
+        .equals("education.institution_name", "Telkom University")
+        .missing("educations");
 
     Ok(())
 }
@@ -58,7 +60,7 @@ async fn users_can_create_update_and_delete_an_education(app: Application) -> la
 
     app.post("/educations")
         .acting_as(&user)
-        .from("/educations/create")
+        .from("/educations")
         .form([
             ("institution_name", "Telkom University"),
             ("degree", "Sarjana Terapan (D4)"),
@@ -128,7 +130,7 @@ async fn education_validation_rejects_invalid_dates(app: Application) -> laravel
 
     app.post("/educations")
         .acting_as(&user)
-        .from("/educations/create")
+        .from("/educations")
         .form([
             ("institution_name", ""),
             ("degree", ""),

@@ -139,7 +139,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <ButtonLink
-                href="/projects/create"
+                href="/projects"
                 variant="primary"
                 size="md"
                 class="focus-visible:outline-skyblue"

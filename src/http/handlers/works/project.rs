@@ -58,28 +58,36 @@ pub struct UpdateProjectInput {
     tool_ids: Vec<Uuid>,
 }
 
-pub async fn index() -> laravel::Result<Page> {
-    let projects = project_index::execute().await?;
-
-    Ok(inertia::render("admin/projects/Index", props! { projects }))
+#[laravel::query]
+pub struct ProjectFilters {
+    pub project_id: Option<Uuid>,
 }
 
-pub async fn create() -> laravel::Result<Page> {
+pub async fn index(Query(filters): Query<ProjectFilters>) -> laravel::Result<Page> {
+    let projects = project_index::execute().await?;
     let tools = tool_active::execute().await?;
     let experiences = experience_active::execute().await?;
+    let project_id = filters.project_id;
 
     Ok(inertia::render(
-        "admin/projects/Form",
+        "admin/projects/Index",
         props! {
-            project => Option::<ProjectModel>::None,
+            projects,
             tools,
             experiences,
+            project => inertia::optional(async move || {
+                let Some(id) = project_id else {
+                    return Ok(Option::<ProjectModel>::None);
+                };
+
+                project_find::execute(id).await.map(Some)
+            }),
         },
     ))
 }
 
 pub async fn store(Valid(form): Valid<StoreProjectInput>) -> laravel::Result<Redirect> {
-    let project = project_store::execute(project_store::ProjectInput {
+    project_store::execute(project_store::ProjectInput {
         title: form.title,
         slug: form.slug,
         overview: form.overview,
@@ -94,30 +102,13 @@ pub async fn store(Valid(form): Valid<StoreProjectInput>) -> laravel::Result<Red
 
     inertia::flash("toast", "Proyek berhasil ditambahkan.")?;
 
-    Ok(redirect!(crate::http::handlers::works::project::edit, &project))
-}
-
-pub async fn edit(project: ProjectModel) -> laravel::Result<Page> {
-    laravel::abort_if(project.deleted_at.is_some(), 404)?;
-
-    let project = project_find::execute(project.id).await?;
-    let tools = tool_active::execute().await?;
-    let experiences = experience_active::execute().await?;
-
-    Ok(inertia::render(
-        "admin/projects/Form",
-        props! {
-            project,
-            tools,
-            experiences,
-        },
-    ))
+    Ok(redirect!(crate::http::handlers::works::project::index))
 }
 
 pub async fn update(project: ProjectModel, Valid(form): Valid<UpdateProjectInput>) -> laravel::Result<Redirect> {
     laravel::abort_if(project.deleted_at.is_some(), 404)?;
 
-    let project = project_update::execute(
+    project_update::execute(
         project,
         project_store::ProjectInput {
             title: form.title,
@@ -135,7 +126,7 @@ pub async fn update(project: ProjectModel, Valid(form): Valid<UpdateProjectInput
 
     inertia::flash("toast", "Proyek berhasil diperbarui.")?;
 
-    Ok(redirect!(crate::http::handlers::works::project::edit, &project))
+    Ok(redirect!(crate::http::handlers::works::project::index))
 }
 
 pub async fn destroy(project: ProjectModel) -> laravel::Result<Redirect> {

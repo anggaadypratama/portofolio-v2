@@ -13,7 +13,6 @@ use laravel::time::civil::date;
 #[laravel::test]
 async fn guests_cannot_manage_projects(app: Application) {
     app.get("/projects").await.assert_redirect();
-    app.get("/projects/create").await.assert_redirect();
     app.post("/projects").form([("title", "x")]).await.assert_redirect();
 }
 
@@ -67,32 +66,29 @@ async fn admin_project_pages_render_with_tools_and_media(app: Application) -> la
     })
     .await?;
 
-    app.get("/projects")
-        .acting_as(&user)
-        .await
-        .assert_inertia()
-        .component("admin/projects/Index")
+    let page = app.get("/projects").acting_as(&user).await.assert_inertia();
+
+    page.component("admin/projects/Index")
         .has_count("projects", 1)
         .equals("projects.0.slug", "proyek-contoh");
 
-    app.get("/projects/create")
+    let page = app
+        .get(format!("/projects?project_id={}", project.id))
         .acting_as(&user)
         .await
-        .assert_inertia()
-        .component("admin/projects/Form")
-        .has("project")
-        .has_count("tools", 1)
-        .has_count("experiences", 1);
+        .assert_inertia();
 
-    app.get("/projects/proyek-contoh/edit")
-        .acting_as(&user)
+    page.component("admin/projects/Index")
+        .has_count("projects", 1)
+        .missing("project");
+
+    page.reload_only(&["project"])
         .await
-        .assert_inertia()
-        .component("admin/projects/Form")
         .equals("project.title", "Proyek Contoh")
         .has_count("project.tools", 1)
         .has_count("project.links", 1)
-        .has_count("project.images", 1);
+        .has_count("project.images", 1)
+        .missing("projects");
 
     Ok(())
 }
@@ -122,7 +118,7 @@ async fn users_can_create_and_update_a_project_with_tools(app: Application) -> l
 
     app.post("/projects")
         .acting_as(&user)
-        .from("/projects/create")
+        .from("/projects")
         .form([
             ("title", "Proyek Baru"),
             ("slug", "proyek-baru"),
@@ -136,7 +132,7 @@ async fn users_can_create_and_update_a_project_with_tools(app: Application) -> l
             ("tool_ids[]", typescript_id.as_str()),
         ])
         .await
-        .assert_redirect_to("/projects/proyek-baru/edit");
+        .assert_redirect_to("/projects");
 
     let project = ProjectModel::query()
         .filter(ProjectModel::slug.eq("proyek-baru"))
@@ -150,7 +146,7 @@ async fn users_can_create_and_update_a_project_with_tools(app: Application) -> l
 
     app.put("/projects/proyek-baru")
         .acting_as(&user)
-        .from("/projects/proyek-baru/edit")
+        .from("/projects")
         .form([
             ("title", "Proyek Diperbarui"),
             ("slug", "proyek-diperbarui"),
@@ -162,7 +158,7 @@ async fn users_can_create_and_update_a_project_with_tools(app: Application) -> l
             ("tool_ids[]", typescript_id.as_str()),
         ])
         .await
-        .assert_redirect_to("/projects/proyek-diperbarui/edit");
+        .assert_redirect_to("/projects");
 
     let updated = ProjectModel::query()
         .filter(ProjectModel::id.eq(project.id))
@@ -198,14 +194,14 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
 
     app.post("/projects/proyek-media/links")
         .acting_as(&user)
-        .from("/projects/proyek-media/edit")
+        .from("/projects")
         .form([("label", "Demo"), ("url", "https://example.com/demo")])
         .await
-        .assert_redirect_to("/projects/proyek-media/edit");
+        .assert_redirect_to("/projects");
 
     app.post("/projects/proyek-media/images")
         .acting_as(&user)
-        .from("/projects/proyek-media/edit")
+        .from("/projects")
         .form([("caption", "Tanpa gambar")])
         .await
         .assert_redirect_back()
@@ -213,19 +209,19 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
 
     app.post("/projects/proyek-media/images")
         .acting_as(&user)
-        .from("/projects/proyek-media/edit")
+        .from("/projects")
         .attach("image", Attachment::fake_image("first.png", 16, 16))
         .form([("caption", "Gambar pertama"), ("display_order", "0"), ("is_cover", "1")])
         .await
-        .assert_redirect_to("/projects/proyek-media/edit");
+        .assert_redirect_to("/projects");
 
     app.post("/projects/proyek-media/images")
         .acting_as(&user)
-        .from("/projects/proyek-media/edit")
+        .from("/projects")
         .attach("image", Attachment::fake_image("second.png", 16, 16))
         .form([("caption", "Gambar kedua"), ("display_order", "1"), ("is_cover", "1")])
         .await
-        .assert_redirect_to("/projects/proyek-media/edit");
+        .assert_redirect_to("/projects");
 
     let links = ProjectLinkModel::query()
         .filter(ProjectLinkModel::project_id.eq(project.id))
@@ -261,14 +257,14 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
 
     app.put(format!("/projects/proyek-media/images/{}", second.id))
         .acting_as(&user)
-        .from("/projects/proyek-media/edit")
+        .from("/projects")
         .form([
             ("caption", "Keterangan diperbarui"),
             ("display_order", "5"),
             ("is_cover", "1"),
         ])
         .await
-        .assert_redirect_to("/projects/proyek-media/edit");
+        .assert_redirect_to("/projects");
 
     let updated_image = ProjectImageModel::query()
         .filter(ProjectImageModel::id.eq(second.id))
@@ -283,7 +279,7 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
 
     app.put(format!("/projects/proyek-media/images/{}", second.id))
         .acting_as(&user)
-        .from("/projects/proyek-media/edit")
+        .from("/projects")
         .attach("image", Attachment::fake_image("replacement.png", 16, 16))
         .form([
             ("caption", "Keterangan diperbarui"),
@@ -291,7 +287,7 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
             ("is_cover", "1"),
         ])
         .await
-        .assert_redirect_to("/projects/proyek-media/edit");
+        .assert_redirect_to("/projects");
 
     let replaced_image = ProjectImageModel::query()
         .filter(ProjectImageModel::id.eq(second.id))
@@ -307,14 +303,14 @@ async fn project_links_and_images_can_be_managed(app: Application) -> laravel::R
     app.delete(format!("/projects/proyek-media/images/{}", second.id))
         .acting_as(&user)
         .await
-        .assert_redirect_to("/projects/proyek-media/edit");
+        .assert_redirect_to("/projects");
     disk.assert_missing(replacement_path).await;
     disk.assert_exists(&first_path).await;
 
     app.delete(format!("/projects/proyek-media/links/{}", links[0].id))
         .acting_as(&user)
         .await
-        .assert_redirect_to("/projects/proyek-media/edit");
+        .assert_redirect_to("/projects");
 
     let images = ProjectImageModel::query()
         .filter(ProjectImageModel::project_id.eq(project.id))
@@ -426,7 +422,7 @@ async fn projects_validate_unique_slug(app: Application) -> laravel::Result<()> 
 
     app.post("/projects")
         .acting_as(&user)
-        .from("/projects/create")
+        .from("/projects")
         .form([
             ("title", "Duplikat"),
             ("slug", "sudah-ada"),

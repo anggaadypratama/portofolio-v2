@@ -50,7 +50,7 @@ pub async fn store(project: ProjectModel, Valid(form): Valid<StoreProjectImageIn
 
     inertia::flash("toast", "Gambar proyek ditambahkan.")?;
 
-    Ok(redirect!(crate::http::handlers::works::project::edit, &project))
+    Ok(redirect!(crate::http::handlers::works::project::index))
 }
 
 pub async fn update(
@@ -76,7 +76,7 @@ pub async fn update(
 
     inertia::flash("toast", "Gambar proyek diperbarui.")?;
 
-    Ok(redirect!(crate::http::handlers::works::project::edit, &project))
+    Ok(redirect!(crate::http::handlers::works::project::index))
 }
 
 pub async fn destroy(project: ProjectModel, project_image: ProjectImageModel) -> laravel::Result<Redirect> {
@@ -89,5 +89,5 @@ pub async fn destroy(project: ProjectModel, project_image: ProjectImageModel) ->
 
     inertia::flash("toast", "Gambar proyek dihapus.")?;
 
-    Ok(redirect!(crate::http::handlers::works::project::edit, &project))
+    Ok(redirect!(crate::http::handlers::works::project::index))
 }

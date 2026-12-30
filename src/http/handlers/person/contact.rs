@@ -1,9 +1,10 @@
-use crate::actions::person::contact::{contact_delete, contact_index, contact_store, contact_update};
+use crate::actions::person::contact::{contact_delete, contact_find, contact_index, contact_store, contact_update};
 use crate::domain::person::Contact;
 use crate::models::Contact as ContactModel;
 use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::validation::ValidRequest;
 
 #[laravel::input()]
@@ -38,17 +39,26 @@ pub struct UpdateContactInput {
     display_order: Option<i32>,
 }
 
-pub async fn index() -> laravel::Result<Page> {
-    let contacts = contact_index::execute().await?;
-
-    Ok(inertia::render("admin/contacts/Index", props! { contacts }))
+#[laravel::query]
+pub struct ContactFilters {
+    pub contact_id: Option<Uuid>,
 }
 
-pub async fn create() -> laravel::Result<Page> {
+pub async fn index(Query(filters): Query<ContactFilters>) -> laravel::Result<Page> {
+    let contacts = contact_index::execute().await?;
+    let contact_id = filters.contact_id;
+
     Ok(inertia::render(
-        "admin/contacts/Form",
+        "admin/contacts/Index",
         props! {
-            contact => Option::<ContactModel>::None,
+            contacts,
+            contact => inertia::optional(async move || {
+                let Some(id) = contact_id else {
+                    return Ok(Option::<ContactModel>::None);
+                };
+
+                contact_find::execute(id).await.map(Some)
+            }),
         },
     ))
 }
@@ -66,12 +76,6 @@ pub async fn store(input: ValidRequest<ContactInput>) -> laravel::Result<Redirec
     inertia::flash("toast", "Kontak berhasil ditambahkan.")?;
 
     Ok(redirect!(crate::http::handlers::person::contact::index))
-}
-
-pub async fn edit(contact: ContactModel) -> laravel::Result<Page> {
-    laravel::abort_if(contact.deleted_at.is_some(), 404)?;
-
-    Ok(inertia::render("admin/contacts/Form", props! { contact }))
 }
 
 pub async fn update(contact: ContactModel, input: ValidRequest<UpdateContactInput>) -> laravel::Result<Redirect> {

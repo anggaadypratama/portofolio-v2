@@ -1,9 +1,12 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::civil::Date;
 use laravel::validation::Valid;
 
-use crate::actions::works::{experience_delete, experience_index, experience_store, experience_update};
+use crate::actions::works::{
+    experience_delete, experience_find, experience_index, experience_store, experience_update,
+};
 use crate::models::Experience as ExperienceModel;
 
 #[laravel::input]
@@ -23,17 +26,26 @@ pub struct ExperienceInput {
     description: String,
 }
 
-pub async fn index() -> laravel::Result<Page> {
-    let experiences = experience_index::execute().await?;
-
-    Ok(inertia::render("admin/experiences/Index", props! { experiences }))
+#[laravel::query]
+pub struct ExperienceFilters {
+    pub experience_id: Option<Uuid>,
 }
 
-pub async fn create() -> laravel::Result<Page> {
+pub async fn index(Query(filters): Query<ExperienceFilters>) -> laravel::Result<Page> {
+    let experiences = experience_index::execute().await?;
+    let experience_id = filters.experience_id;
+
     Ok(inertia::render(
-        "admin/experiences/Form",
+        "admin/experiences/Index",
         props! {
-            experience => Option::<ExperienceModel>::None,
+            experiences,
+            experience => inertia::optional(async move || {
+                let Some(id) = experience_id else {
+                    return Ok(Option::<ExperienceModel>::None);
+                };
+
+                experience_find::execute(id).await.map(Some)
+            }),
         },
     ))
 }
@@ -52,12 +64,6 @@ pub async fn store(Valid(form): Valid<ExperienceInput>) -> laravel::Result<Redir
     inertia::flash("toast", "Pengalaman berhasil ditambahkan.")?;
 
     Ok(redirect!(crate::http::handlers::works::experience::index))
-}
-
-pub async fn edit(experience: ExperienceModel) -> laravel::Result<Page> {
-    laravel::abort_if(experience.deleted_at.is_some(), 404)?;
-
-    Ok(inertia::render("admin/experiences/Form", props! { experience }))
 }
 
 pub async fn update(experience: ExperienceModel, Valid(form): Valid<ExperienceInput>) -> laravel::Result<Redirect> {

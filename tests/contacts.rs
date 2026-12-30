@@ -30,19 +30,20 @@ async fn admin_contact_pages_render(app: Application) -> laravel::Result<()> {
         .has_count("contacts", 1)
         .equals("contacts.0.platform", "GitHub");
 
-    app.get("/contacts/create")
+    let page = app
+        .get(format!("/contacts?contact_id={}", contact.id))
         .acting_as(&user)
         .await
-        .assert_inertia()
-        .component("admin/contacts/Form")
-        .has("contact");
+        .assert_inertia();
 
-    app.get(format!("/contacts/{}/edit", contact.id))
-        .acting_as(&user)
+    page.component("admin/contacts/Index")
+        .has_count("contacts", 1)
+        .missing("contact");
+
+    page.reload_only(&["contact"])
         .await
-        .assert_inertia()
-        .component("admin/contacts/Form")
-        .equals("contact.platform", "GitHub");
+        .equals("contact.platform", "GitHub")
+        .missing("contacts");
 
     Ok(())
 }
@@ -50,7 +51,6 @@ async fn admin_contact_pages_render(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn guests_cannot_view_contact_admin_pages(app: Application) {
     app.get("/contacts").await.assert_redirect();
-    app.get("/contacts/create").await.assert_redirect();
 }
 
 #[laravel::test]

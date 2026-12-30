@@ -1,9 +1,10 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::civil::Date;
 use laravel::validation::Valid;
 
-use crate::actions::practice::{education_delete, education_index, education_store, education_update};
+use crate::actions::practice::{education_delete, education_find, education_index, education_store, education_update};
 use crate::models::Education as EducationModel;
 
 #[laravel::input]
@@ -24,17 +25,26 @@ pub struct EducationInput {
     description: Option<String>,
 }
 
-pub async fn index() -> laravel::Result<Page> {
-    let educations = education_index::execute().await?;
-
-    Ok(inertia::render("admin/educations/Index", props! { educations }))
+#[laravel::query]
+pub struct EducationFilters {
+    pub education_id: Option<Uuid>,
 }
 
-pub async fn create() -> laravel::Result<Page> {
+pub async fn index(Query(filters): Query<EducationFilters>) -> laravel::Result<Page> {
+    let educations = education_index::execute().await?;
+    let education_id = filters.education_id;
+
     Ok(inertia::render(
-        "admin/educations/Form",
+        "admin/educations/Index",
         props! {
-            education => Option::<EducationModel>::None,
+            educations,
+            education => inertia::optional(async move || {
+                let Some(id) = education_id else {
+                    return Ok(Option::<EducationModel>::None);
+                };
+
+                education_find::execute(id).await.map(Some)
+            }),
         },
     ))
 }
@@ -54,12 +64,6 @@ pub async fn store(Valid(form): Valid<EducationInput>) -> laravel::Result<Redire
     inertia::flash("toast", "Pendidikan ditambahkan.")?;
 
     Ok(redirect!(crate::http::handlers::practice::education::index))
-}
-
-pub async fn edit(education: EducationModel) -> laravel::Result<Page> {
-    laravel::abort_if(education.deleted_at.is_some(), 404)?;
-
-    Ok(inertia::render("admin/educations/Form", props! { education }))
 }
 
 pub async fn update(education: EducationModel, Valid(form): Valid<EducationInput>) -> laravel::Result<Redirect> {

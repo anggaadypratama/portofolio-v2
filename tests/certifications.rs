@@ -38,18 +38,20 @@ async fn admin_certification_pages_render(app: Application) -> laravel::Result<(
         .has_count("certifications", 1)
         .equals("certifications.0.name", "EPRT");
 
-    app.get("/certifications/create")
+    let page = app
+        .get(format!("/certifications?certification_id={}", certification.id))
         .acting_as(&user)
         .await
-        .assert_inertia()
-        .component("admin/certifications/Form");
+        .assert_inertia();
 
-    app.get(format!("/certifications/{}/edit", certification.id))
-        .acting_as(&user)
+    page.component("admin/certifications/Index")
+        .has_count("certifications", 1)
+        .missing("certification");
+
+    page.reload_only(&["certification"])
         .await
-        .assert_inertia()
-        .component("admin/certifications/Form")
-        .equals("certification.issuing_organization", "Telkom University");
+        .equals("certification.name", "EPRT")
+        .missing("certifications");
 
     Ok(())
 }
@@ -61,7 +63,7 @@ async fn users_can_create_update_and_delete_a_certification(app: Application) ->
 
     app.post("/certifications")
         .acting_as(&user)
-        .from("/certifications/create")
+        .from("/certifications")
         .attach("badge", Attachment::fake_image("badge.png", 16, 16))
         .form([
             ("name", "Frontend Certificate"),
@@ -229,7 +231,7 @@ async fn certification_validation_rejects_invalid_input(app: Application) -> lar
 
     app.post("/certifications")
         .acting_as(&user)
-        .from("/certifications/create")
+        .from("/certifications")
         .attach("badge", Attachment::fake("badge.png", 1))
         .form([
             ("name", ""),

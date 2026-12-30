@@ -40,18 +40,20 @@ async fn admin_skill_pages_render(app: Application) -> laravel::Result<()> {
         .has_count("categories", 1)
         .equals("categories.0.name", "Frontend");
 
-    app.get("/skills/categories/create")
+    let page = app
+        .get(format!("/skills/categories?category_id={}", category.id))
         .acting_as(&user)
         .await
-        .assert_inertia()
-        .component("admin/skills/categories/Form");
+        .assert_inertia();
 
-    app.get(format!("/skills/categories/{}/edit", category.id))
-        .acting_as(&user)
+    page.component("admin/skills/categories/Index")
+        .has_count("categories", 1)
+        .missing("category");
+
+    page.reload_only(&["category"])
         .await
-        .assert_inertia()
-        .component("admin/skills/categories/Form")
-        .equals("category.name", "Frontend");
+        .equals("category.name", "Frontend")
+        .missing("categories");
 
     app.get("/skills/tools")
         .acting_as(&user)
@@ -62,19 +64,21 @@ async fn admin_skill_pages_render(app: Application) -> laravel::Result<()> {
         .equals("tools.0.name", "Svelte")
         .equals("tools.0.category.name", "Frontend");
 
-    app.get("/skills/tools/create")
+    let page = app
+        .get(format!("/skills/tools?tool_id={}", tool.id))
         .acting_as(&user)
         .await
-        .assert_inertia()
-        .component("admin/skills/tools/Form")
-        .has_count("categories", 1);
+        .assert_inertia();
 
-    app.get(format!("/skills/tools/{}/edit", tool.id))
-        .acting_as(&user)
+    page.component("admin/skills/tools/Index")
+        .has_count("tools", 1)
+        .has_count("categories", 1)
+        .missing("tool");
+
+    page.reload_only(&["tool"])
         .await
-        .assert_inertia()
-        .component("admin/skills/tools/Form")
-        .equals("tool.name", "Svelte");
+        .equals("tool.name", "Svelte")
+        .missing("tools");
 
     Ok(())
 }
@@ -86,7 +90,7 @@ async fn categories_and_tools_crud_and_cascade_soft_delete(app: Application) -> 
 
     app.post("/skills/categories")
         .acting_as(&user)
-        .from("/skills/categories/create")
+        .from("/skills/categories")
         .form([("name", "Frontend"), ("display_order", "2")])
         .await
         .assert_redirect_to("/skills/categories");
@@ -116,7 +120,7 @@ async fn categories_and_tools_crud_and_cascade_soft_delete(app: Application) -> 
 
     app.post("/skills/tools")
         .acting_as(&user)
-        .from("/skills/tools/create")
+        .from("/skills/tools")
         .attach("icon", Attachment::fake_image("svelte.png", 16, 16))
         .form([("category_id", category_id.as_str()), ("name", "Svelte")])
         .await
@@ -229,14 +233,14 @@ async fn skills_validation_rejects_duplicates_and_unknown_category(app: Applicat
 
     app.post("/skills/categories")
         .acting_as(&user)
-        .from("/skills/categories/create")
+        .from("/skills/categories")
         .form([("name", "Frontend"), ("display_order", "-1")])
         .await
         .assert_redirect_back_with_errors(&["name", "display_order"]);
 
     app.post("/skills/tools")
         .acting_as(&user)
-        .from("/skills/tools/create")
+        .from("/skills/tools")
         .attach("icon", Attachment::fake("icon.png", 1))
         .form([
             ("category_id", "00000000-0000-0000-0000-000000000000"),
